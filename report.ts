@@ -29,7 +29,7 @@ export async function runReportTool(argv: string[] = process.argv) {
   const shouldExportCampaignsCSV = shouldExportAllCSVs || args['export-campaign-metrics-csv'];
   const shouldExportAdSetSummaryCSV = shouldExportAllCSVs || args['export-adset-summary-metrics'];
   const shouldExportAdSetDetailCSV = shouldExportAllCSVs || args['export-adset-detail-metrics'];
-  const shouldExportPlacementProductCSV = args['export-placement-product-csv'];
+  const shouldExportPlacementProductCSV = shouldExportAllCSVs || args['export-placement-product-csv'];
 
   try {
     // Always fetch suppliers and campaigns, and build the map
