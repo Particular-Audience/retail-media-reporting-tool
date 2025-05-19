@@ -1,0 +1,44 @@
+import { apiCall } from '../utils/apiClient';
+import { endpoints } from '../utils/endpoints';
+import { AxiosResponse } from 'axios';
+import { CampaignMetric } from '../types/types';
+
+/**
+ * Response type for the campaign metrics API.
+ */
+export interface CampaignMetricsResponse {
+  status: string;
+  message: string;
+  data: CampaignMetric[];
+  pagination: any;
+  metadata: any;
+  errorCode: string;
+}
+
+/**
+ * Fetches campaign metrics for a supplier and retailer within a date range.
+ * @param supplierId The supplier ID
+ * @param retailerId The retailer ID
+ * @param fromDate Start date (YYYY-MM-DD)
+ * @param toDate End date (YYYY-MM-DD)
+ * @returns A promise resolving to the campaign metrics response
+ */
+export async function getCampaignMetrics(
+  supplierId: string,
+  retailerId: string,
+  fromDate: string,
+  toDate: string
+): Promise<CampaignMetricsResponse> {
+  try {
+    const response: AxiosResponse<CampaignMetricsResponse> = await apiCall<CampaignMetricsResponse>({
+      method: 'get',
+      url: endpoints.campaignMetrics(supplierId, retailerId),
+      headers: { 'Content-Type': 'application/json' },
+      params: { fromDate, toDate }
+    });
+    return response.data;
+  } catch (err: any) {
+    console.error('Failed to fetch campaign metrics:', err.response?.data || err.message);
+    throw err;
+  }
+} 

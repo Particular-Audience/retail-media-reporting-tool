@@ -1,0 +1,106 @@
+/**
+ * Represents a supplier in the retail media system.
+ */
+export interface Supplier {
+  id: string;
+  name: string;
+  organisationId: string;
+  timeZoneUtcOffsetInMin: number;
+  primaryCurrency: string;
+}
+
+/**
+ * Represents a campaign's performance metrics.
+ */
+export interface CampaignMetric {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  totalBudget: number;
+  dailyCap: number;
+  spentCredits: number;
+  sponsoredUnit: number;
+  sponsoredRevenue: number;
+  dailySpentCredits: number;
+  hasActiveAdSet: boolean;
+  statuses: number;
+  campaignStatus: string;
+  remainingBudget: number;
+  accountCreditsSpent: number;
+  attributedClicks: number;
+  clicks: number;
+  impressions: number;
+  salesCount: number;
+  salesValue: number;
+  spent: number;
+  roas: number;
+  avgCTR: number;
+  avgCPC: number;
+  avgCOS: number;
+  avgCPM: number;
+  ctr: number;
+  cos: number;
+}
+
+/**
+ * Represents summary metrics for an ad set.
+ */
+export interface AdSetSummary {
+  name: string;
+  type: string;
+  strategy: string;
+  sponsoredRevenue: number;
+  roas: number;
+  impressions: number;
+  clicks: number;
+  sponsoredUnit: number;
+  ctr: number;
+  cos: number;
+  spend: number;
+  salesCount: number;
+  salesValue: number;
+  accountCreditsSpent: number;
+}
+
+/**
+ * Represents a product in ad set detail metrics.
+ */
+export interface AdSetDetailProduct {
+  name: string;
+  link: string;
+  impressions: string;
+  roas: string;
+  clicks: string;
+  amountSpent: string;
+  avgCPC: string;
+  avgCPA: string;
+  avgCPM: string;
+  sponsoredUnitsSold: string;
+  attributedRevenue: string;
+  reach: string;
+  frequency: string;
+  bannerId: string;
+}
+
+/**
+ * Represents a placement in ad set detail metrics.
+ */
+export interface AdSetDetailPlacement {
+  name: string;
+  products: AdSetDetailProduct[];
+}
+
+/**
+ * Represents an ad set in ad set detail metrics.
+ */
+export interface AdSetDetailAdSet {
+  name: string;
+  version: string;
+  placements: AdSetDetailPlacement[];
+}
+
+/**
+ * Maps supplier IDs to arrays of campaign IDs.
+ */
+export type SupplierCampaignMap = { [supplierId: string]: string[] }; 

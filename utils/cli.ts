@@ -1,0 +1,24 @@
+import yargs from 'yargs';
+import { hideBin } from 'yargs/helpers';
+
+/**
+ * Parses CLI arguments using yargs and returns the parsed result.
+ * @param argv The process arguments array (e.g., process.argv)
+ * @returns Parsed CLI arguments object
+ */
+export function parseArgs(argv: string[]) {
+  return yargs(hideBin(argv))
+    .option('export-suppliers-csv', { type: 'boolean', describe: 'Export basic supplier info' })
+    .option('export-campaign-metrics-csv', { type: 'boolean', describe: 'Export campaign performance metrics' })
+    .option('export-adset-summary-metrics', { type: 'boolean', describe: 'Export summary metrics for ad sets' })
+    .option('export-adset-detail-metrics', { type: 'boolean', describe: 'Export detailed metrics for ad sets' })
+    .option('fromDate', { type: 'string', describe: 'Start date for metrics' })
+    .option('toDate', { type: 'string', describe: 'End date for metrics' })
+    .option('today', { type: 'boolean', describe: 'Use today for both fromDate and toDate' })
+    .option('last-month', { type: 'boolean', describe: 'Use last month as date range' })
+    .option('month-to-date', { type: 'boolean', describe: 'Use month-to-date as date range' })
+    .option('all-csv', { type: 'boolean', describe: 'Export all CSVs (suppliers, campaign metrics, ad set summary, ad set detail)' })
+    .option('export-placement-product-csv', { type: 'boolean', describe: 'Export combined supplier, campaign, ad set, placement, and product details to CSV' })
+    .help()
+    .argv;
+} 

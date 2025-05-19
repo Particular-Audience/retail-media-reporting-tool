@@ -1,0 +1,15 @@
+version: '3.8'
+services:
+  retail-media-reporting:
+    build: .
+    image: retail-media-reporting:latest
+    environment:
+      - CLIENT_ID=${CLIENT_ID}
+      - CLIENT_SECRET=${CLIENT_SECRET}
+      - PA_RM_END_POINT=${PA_RM_END_POINT}
+      - RETAILER_ID=${RETAILER_ID}
+      - OUTPUT_DIR=output
+      - CONCURRENCY=5
+    volumes:
+      - ./output:/app/output
+    command: ["node", "dist/report.js", "--export-suppliers-csv", "--fromDate", "2024-05-01", "--toDate", "2024-05-31"] 

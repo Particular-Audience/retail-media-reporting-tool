@@ -1,0 +1,66 @@
+/**
+ * Determines the date range for API queries based on CLI arguments.
+ * Supports custom dates and presets (today, last-month, month-to-date).
+ * Defaults to yesterday if not provided.
+ * @param args The parsed CLI arguments object
+ * @returns An object with fromDate and toDate in YYYY-MM-DD format
+ */
+export function getDateRangeFromArgs(args: any): { fromDate: string, toDate: string } {
+  function getDateString(date: Date): string {
+    // Returns YYYY-MM-DD in local time
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+  function getYesterday(): string {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return getDateString(d);
+  }
+  function getFirstOfLastMonth(): string {
+    const d = new Date();
+    d.setMonth(d.getMonth() - 1);
+    d.setDate(1);
+    return getDateString(d);
+  }
+  function getLastOfLastMonth(): string {
+    const d = new Date();
+    d.setDate(0);
+    return getDateString(d);
+  }
+  function getFirstOfThisMonth(): string {
+    const d = new Date();
+    d.setDate(1);
+    return getDateString(d);
+  }
+  function getLastOfThisMonth(): string {
+    const d = new Date();
+    d.setMonth(d.getMonth() + 1);
+    d.setDate(0);
+    return getDateString(d);
+  }
+
+  const today = getDateString(new Date());
+
+  if (args.today) {
+    return { fromDate: today, toDate: today };
+  }
+  if (args['last-month']) {
+    return { fromDate: getFirstOfLastMonth(), toDate: getLastOfLastMonth() };
+  }
+  if (args['month-to-date']) {
+    return { fromDate: getFirstOfThisMonth(), toDate: today };
+  }
+  const fromDate = args.fromDate;
+  const toDate = args.toDate;
+  if (fromDate || toDate) {
+    return {
+      fromDate: fromDate || getYesterday(),
+      toDate: toDate || getYesterday()
+    };
+  }
+  // Default: yesterday
+  const yesterday = getYesterday();
+  return { fromDate: yesterday, toDate: yesterday };
+} 
