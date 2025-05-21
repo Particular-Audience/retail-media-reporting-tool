@@ -21,6 +21,12 @@ import { suppliersToCSV, campaignsToCSV, adSetSummariesToCSV, adSetDetailsToCSV,
 import { parseArgs } from './utils/cli';
 import { Supplier, CampaignMetric, AdSetSummary, AdSetDetailProduct } from './types/types';
 
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+});
+
+const DEBUG = process.env.DEBUG === 'true';
+
 export async function runReportTool(argv: string[] = process.argv) {
   const args = parseArgs(argv) as any;
   const { fromDate, toDate } = getDateRangeFromArgs(args);
@@ -42,6 +48,9 @@ export async function runReportTool(argv: string[] = process.argv) {
 
     // Map to store campaign IDs for each supplier, used later for ad set fetching
     const supplierCampaignMap: { [supplierId: string]: string[] } = {};
+
+    // Add cache for ad set details
+    const adSetDetailCache = new Map<string, AdSetDetailResponse>();
 
     // Iterate through each supplier to fetch their campaign metrics
     for (const supplier of suppliers) {
@@ -76,6 +85,30 @@ export async function runReportTool(argv: string[] = process.argv) {
             err?.response?.data?.message || err.message
           }`
         );
+      }
+    }
+
+    // Pre-fetch ad set details for all needed supplier-campaign pairs
+    for (const supplier of suppliers) {
+      const campaignIds = supplierCampaignMap[supplier.id] || [];
+      for (const campaignId of campaignIds) {
+        const cacheKey = `${supplier.id}__${campaignId}`;
+        if (!adSetDetailCache.has(cacheKey)) {
+          try {
+            const adSetDetailResponse: AdSetDetailResponse = await getAdSetDetail(
+              supplier.id,
+              config.RETAILER_ID,
+              campaignId,
+              fromDate,
+              toDate
+            );
+            adSetDetailCache.set(cacheKey, adSetDetailResponse);
+          } catch (err: any) {
+            console.warn(
+              `Skipping ad set detail fetch for supplier ${supplier.name} (${supplier.id}), campaign ${campaignId}: ${err?.response?.data?.message || err.message}`
+            );
+          }
+        }
       }
     }
 
@@ -141,71 +174,50 @@ export async function runReportTool(argv: string[] = process.argv) {
       }
     }
     if (shouldExportAdSetDetailCSV) {
-      // Create array to store ad set details with additional supplier, campaign and placement info
       const adSetDetails: ({
         supplierName: string;
-        supplierId: string; 
+        supplierId: string;
         campaignId: string;
         campaignName: string;
         adSetName: string;
         adSetVersion: string;
         placementName: string;
       } & AdSetDetailProduct)[] = [];
-
-      // Iterate through each supplier
       for (const supplier of suppliers) {
-        // Get campaign IDs for this supplier from the map we built earlier
         const campaignIds = supplierCampaignMap[supplier.id] || [];
-
-        // For each campaign ID, fetch its ad set details
         for (const campaignId of campaignIds) {
-          // Look up the campaign details to get its name
           const campaign = campaigns.find(c => c.id === campaignId);
-
-          try {
-            // Fetch ad set detail metrics for this campaign
-            const adSetDetailResponse: AdSetDetailResponse = await getAdSetDetail(
-              supplier.id,
-              config.RETAILER_ID, 
-              campaignId,
-              fromDate,
-              toDate
-            );
-
-            // Extract ad sets from response
-            const adSets = adSetDetailResponse.data.adSets;
-
-            // For each ad set, iterate through its placements and products
-            for (const adSet of adSets) {
-              for (const placement of adSet.placements) {
-                for (const product of placement.products) {
-                  // Add each product-level detail to our array with supplier, campaign, ad set and placement info
-                  adSetDetails.push({
-                    ...product,
-                    supplierName: supplier.name,
-                    supplierId: supplier.id,
-                    campaignId,
-                    campaignName: campaign ? campaign.name : '',
-                    adSetName: adSet.name,
-                    adSetVersion: adSet.version,
-                    placementName: placement.name
-                  });
-                }
+          const cacheKey = `${supplier.id}__${campaignId}`;
+          const adSetDetailResponse = adSetDetailCache.get(cacheKey);
+          if (!adSetDetailResponse) continue;
+          const adSets = adSetDetailResponse.data.adSets;
+          if (!Array.isArray(adSets)) {
+            if (DEBUG) console.warn(`[DEBUG] adSets is not iterable for supplier ${supplier.name} (${supplier.id}), campaign ${campaign ? campaign.name : ''} (${campaignId})`);
+            continue;
+          }
+          for (const adSet of adSets) {
+            for (const placement of adSet.placements) {
+              for (const product of placement.products) {
+                adSetDetails.push({
+                  ...product,
+                  supplierName: supplier.name,
+                  supplierId: supplier.id,
+                  campaignId,
+                  campaignName: campaign ? campaign.name : '',
+                  adSetName: adSet.name,
+                  adSetVersion: adSet.version,
+                  placementName: placement.name
+                });
               }
             }
-          } catch (err: any) {
-            // Log warning if fetching ad set details fails for this campaign
-            console.warn(
-              `Skipping ad set detail for supplier ${supplier.name} (${supplier.id}), campaign ${campaignId}: ${err?.response?.data?.message || err.message}`
-            );
           }
         }
       }
-
-      // If we got any ad set details, export them to CSV
       if (adSetDetails.length > 0) {
+        const now = new Date();
+        const datetimeSuffix = now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
         const csv = adSetDetailsToCSV(adSetDetails);
-        writeCSVToFile(csv, `adset-detail-metrics_${fromDate}_to_${toDate}.csv`);
+        writeCSVToFile(csv, `adset-detail-metrics_${datetimeSuffix}.csv`);
       }
     }
     if (shouldExportPlacementProductCSV) {
@@ -214,63 +226,83 @@ export async function runReportTool(argv: string[] = process.argv) {
         const campaignIds = supplierCampaignMap[supplier.id] || [];
         for (const campaignId of campaignIds) {
           const campaign = campaigns.find(c => c.id === campaignId);
-          // Fetch ad set details for this campaign
-          try {
-            const adSetDetailResponse: AdSetDetailResponse = await getAdSetDetail(
-              supplier.id,
-              config.RETAILER_ID,
-              campaignId,
-              fromDate,
-              toDate
-            );
-            const adSets = adSetDetailResponse.data.adSets;
-            for (const adSet of adSets) {
-              for (const placement of adSet.placements) {
-                for (const product of placement.products) {
-                  placementProductRows.push({
-                    supplierName: supplier.name,
-                    supplierId: supplier.id,
-                    campaignName: campaign ? campaign.name : '',
-                    campaignId: campaign ? campaign.id : '',
-                    adSetName: adSet.name,
-                    adSetVersion: adSet.version,
-                    adSetStrategy: (campaign as any)?.strategy || '', // fallback if not available
-                    placementName: placement.name,
-                    productName: product.name,
-                    link: product.link,
-                    amountSpent: product.amountSpent,
-                    impressions: product.impressions,
-                    clicks: product.clicks,
-                    avgCPC: product.avgCPC,
-                    avgCPA: product.avgCPA,
-                    avgCPM: product.avgCPM,
-                    sponsoredUnitsSold: product.sponsoredUnitsSold,
-                    attributedRevenue: product.attributedRevenue,
-                    bannerId: product.bannerId,
-                    reach: product.reach,
-                    frequency: product.frequency
-                  });
-                }
+          const cacheKey = `${supplier.id}__${campaignId}`;
+          const adSetDetailResponse = adSetDetailCache.get(cacheKey);
+          if (DEBUG) console.log(`[DEBUG] Supplier: ${supplier.name} (${supplier.id}), Campaign: ${campaign ? campaign.name : ''} (${campaignId}) - adSetDetailResponse:`, !!adSetDetailResponse);
+          if (!adSetDetailResponse) continue;
+          const adSets = adSetDetailResponse.data.adSets;
+          if (!Array.isArray(adSets)) {
+            if (DEBUG) console.warn(`[DEBUG] adSets is not iterable for supplier ${supplier.name} (${supplier.id}), campaign ${campaign ? campaign.name : ''} (${campaignId})`);
+            continue;
+          }
+          for (const adSet of adSets) {
+            for (const placement of adSet.placements) {
+              for (const product of placement.products) {
+                placementProductRows.push({
+                  supplierName: supplier.name,
+                  supplierId: supplier.id,
+                  campaignName: campaign ? campaign.name : '',
+                  campaignId: campaign ? campaign.id : '',
+                  campaignStartDate: campaign ? campaign.startDate : '',
+                  campaignEndDate: campaign ? campaign.endDate : '',
+                  campaignStatus: campaign ? campaign.campaignStatus : '',
+                  adSetName: adSet.name,
+                  adSetVersion: adSet.version,
+                  placementName: placement.name,
+                  productName: product.name,
+                  link: product.link,
+                  amountSpent: product.amountSpent,
+                  impressions: product.impressions,
+                  clicks: product.clicks,
+                  avgCPC: product.avgCPC,
+                  avgCPA: product.avgCPA,
+                  avgCPM: product.avgCPM,
+                  sponsoredUnitsSold: product.sponsoredUnitsSold,
+                  attributedRevenue: product.attributedRevenue,
+                  bannerId: product.bannerId,
+                  reach: product.reach,
+                  frequency: product.frequency
+                });
               }
             }
-          } catch (err: any) {
-            console.warn(
-              `Skipping placement-product export for supplier ${supplier.name} (${supplier.id}), campaign ${campaignId}: ${err?.response?.data?.message || err.message}`
-            );
           }
         }
       }
+      if (DEBUG) console.log('[DEBUG] placementProductRows count:', placementProductRows.length);
       if (placementProductRows.length > 0) {
+        const now = new Date();
+        const datetimeSuffix = now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
         const csv = placementProductDetailsToCSV(placementProductRows);
-        writeCSVToFile(csv, `placement-product-details_${fromDate}_to_${toDate}.csv`);
+        writeCSVToFile(csv, `placement-product-details_${datetimeSuffix}.csv`);
+      } else {
+        if (placementProductRows.length === 0 && DEBUG) {
+          console.log('[DEBUG] Skipping placement-product CSV export: no rows to write.');
+        }
       }
     }
     // supplierCampaignMap is now available for future ad set fetching
+    process.exit(0); // Exit with success code
   } catch (err) {
+    console.error('An error occurred during report execution:');
+    if (err instanceof Error) {
+      console.error('Error message:', err.message);
+      console.error('Stack:', err.stack);
+    } else {
+      console.error('Error object:', JSON.stringify(err, null, 2));
+    }
     process.exit(1);
   }
 }
 
 if (require.main === module) {
-  runReportTool().catch(() => process.exit(1));
+  runReportTool().catch((err) => {
+    console.error('Error running report tool:');
+    if (err instanceof Error) {
+      console.error('Error message:', err.message);
+      console.error('Stack:', err.stack);
+    } else {
+      console.error('Error object:', JSON.stringify(err, null, 2));
+    }
+    process.exit(1);
+  });
 } 

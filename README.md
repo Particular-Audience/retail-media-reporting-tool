@@ -14,6 +14,20 @@ A robust, modular Node.js/TypeScript CLI tool for fetching, processing, and expo
 
 ---
 
+## CSV Outputs
+
+| Output File Name Pattern                              | CLI Flag(s)                         | Description                                                              |
+|-------------------------------------------------------|-------------------------------------|--------------------------------------------------------------------------|
+| `suppliers_<fromDate>_to_<toDate>.csv`                | `--export-suppliers-csv`            | Basic supplier info                                                      |
+| `campaign-metrics_<fromDate>_to_<toDate>.csv`         | `--export-campaign-metrics-csv`     | Campaign performance metrics                                             |
+| `adset-summary-metrics_<fromDate>_to_<toDate>.csv`    | `--export-adset-summary-metrics`    | Summary metrics for ad sets                                              |
+| `adset-detail-metrics_<fromDate>_to_<toDate>.csv`     | `--export-adset-detail-metrics`     | Detailed ad set metrics (all time)                                       |
+| `placement-product-details_<datetime>.csv`            | `--export-placement-product-csv`    | Combined supplier, campaign, ad set, placement, and product details      |
+
+See [csv_outputs.md](./csv_outputs.md) for full details on columns and sample data for each CSV output.
+
+---
+
 ## Setup
 
 1. **Clone the repository**
@@ -53,18 +67,23 @@ node dist/report.js [flags]
 
 ## CLI Flags
 
+- See the CSV Outputs table above for which flag produces which file.
+- See [csv_outputs.md](./csv_outputs.md) for details on each output.
+
 | Flag                             | Description                                      |
-|----------------------------------|--------------------------------------------------|
-| `--export-suppliers-csv`         | Export basic supplier info to CSV                |
-| `--export-campaign-metrics-csv`  | Export campaign performance metrics to CSV        |
-| `--export-adset-summary-metrics` | Export summary metrics for ad sets to CSV         |
-| `--export-adset-detail-metrics`  | Export detailed ad set metrics to CSV             |
-| `--all-csv`                      | Export all CSVs (suppliers, campaigns, ad sets)   |
-| `--fromDate YYYY-MM-DD`          | Start date for metrics (default: yesterday)      |
-| `--toDate YYYY-MM-DD`            | End date for metrics (default: yesterday)        |
-| `--today`                        | Use today for both fromDate and toDate           |
-| `--last-month`                   | Use last month as date range                     |
-| `--month-to-date`                | Use month-to-date as date range                  |
+|----------------------------------|-----------------------------------------------------------------------------------|
+| `--export-suppliers-csv`         | Export basic supplier info to CSV                                                 |
+| `--export-campaign-metrics-csv`  | Export campaign performance metrics to CSV                                        |
+| `--export-adset-summary-metrics` | Export summary metrics for ad sets to CSV                                         |
+| `--export-adset-detail-metrics`  | Export detailed ad set metrics to CSV                                             |
+| `--export-placement-product-csv` | Export combined supplier, campaign, ad set, placement, and product details to CSV |
+| `--all-csv`                      | Export all CSVs (suppliers, campaigns, ad sets)                                   |
+| `--fromDate YYYY-MM-DD`          | Start date for metrics (default: yesterday)                                       |
+| `--toDate YYYY-MM-DD`            | End date for metrics (default: yesterday)                                         |
+| `--today`                        | Use today for both fromDate and toDate                                            |
+| `--last-month`                   | Use last month as date range                                                      |
+| `--month-to-date`                | Use month-to-date as date range                                                   |
+| `--year-to-date`                 | Use year-to-date as date range                                                    |
 
 **Examples:**
 
@@ -82,7 +101,7 @@ npx ts-node report.ts --export-campaign-metrics-csv --fromDate 2025-05-01 --toDa
 
 ## Output
 - CSV files are saved in the directory specified by `OUTPUT_DIR` (default: `output/`).
-- Filenames include the date range, e.g., `campaign-metrics_2025-05-01_to_2025-05-31.csv`.
+- Filenames include the date range or datetime, as shown in the CSV Outputs table.
 - Files are always overwritten if they exist.
 
 ---

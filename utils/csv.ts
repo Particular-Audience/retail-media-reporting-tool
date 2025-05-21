@@ -73,9 +73,11 @@ export function placementProductDetailsToCSV(details: Array<{
   supplierId: string;
   campaignName: string;
   campaignId: string;
+  campaignStartDate: string;
+  campaignEndDate: string;
+  campaignStatus: string;
   adSetName: string;
   adSetVersion: string;
-  adSetStrategy: string;
   placementName: string;
   productName: string;
   link: string;
@@ -93,8 +95,8 @@ export function placementProductDetailsToCSV(details: Array<{
 }>): string {
   if (details.length === 0) return '';
   const headers = [
-    'supplierName', 'supplierId', 'campaignName', 'campaignId',
-    'adSetName', 'adSetVersion', 'adSetStrategy',
+    'supplierName', 'supplierId', 'campaignName', 'campaignId', 'campaignStartDate', 'campaignEndDate', 'campaignStatus',
+    'adSetName', 'adSetVersion',
     'placementName', 'productName', 'link', 'amountSpent',
     'impressions', 'clicks', 'CTR', 'avgCPC', 'avgCPA', 'avgCPM',
     'sponsoredUnitsSold', 'attributedRevenue', 'bannerId', 'reach', 'frequency'
@@ -108,9 +110,11 @@ export function placementProductDetailsToCSV(details: Array<{
       row.supplierId,
       row.campaignName,
       row.campaignId,
+      row.campaignStartDate,
+      row.campaignEndDate,
+      row.campaignStatus,
       row.adSetName,
       row.adSetVersion,
-      row.adSetStrategy,
       row.placementName,
       row.productName,
       row.link,
