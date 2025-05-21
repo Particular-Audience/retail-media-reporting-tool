@@ -16,12 +16,12 @@ export interface CampaignMetricsResponse {
 }
 
 /**
- * Fetches campaign metrics for a supplier and retailer within a date range.
+ * Fetches campaign metrics for a supplier and retailer within a date range, handling pagination.
  * @param supplierId The supplier ID
  * @param retailerId The retailer ID
  * @param fromDate Start date (YYYY-MM-DD)
  * @param toDate End date (YYYY-MM-DD)
- * @returns A promise resolving to the campaign metrics response
+ * @returns A promise resolving to the campaign metrics response with all data
  */
 export async function getCampaignMetrics(
   supplierId: string,
@@ -29,14 +29,31 @@ export async function getCampaignMetrics(
   fromDate: string,
   toDate: string
 ): Promise<CampaignMetricsResponse> {
+  let allData: CampaignMetric[] = [];
+  let page = 1;
+  let totalPages = 1;
+  let firstResponse: CampaignMetricsResponse | null = null;
+
   try {
-    const response: AxiosResponse<CampaignMetricsResponse> = await apiCall<CampaignMetricsResponse>({
-      method: 'get',
-      url: endpoints.campaignMetrics(supplierId, retailerId),
-      headers: { 'Content-Type': 'application/json' },
-      params: { fromDate, toDate }
-    });
-    return response.data;
+    do {
+      const response: AxiosResponse<CampaignMetricsResponse> = await apiCall<CampaignMetricsResponse>({
+        method: 'get',
+        url: endpoints.campaignMetrics(supplierId, retailerId),
+        headers: { 'Content-Type': 'application/json' },
+        params: { fromDate, toDate, page }
+      });
+      const respData = response.data;
+      if (!firstResponse) firstResponse = respData;
+      allData = allData.concat(respData.data);
+      // Defensive: check for pagination object and totalPages
+      totalPages = respData.pagination && respData.pagination.totalPages ? respData.pagination.totalPages : 1;
+      page++;
+    } while (page <= totalPages);
+
+    return {
+      ...firstResponse!,
+      data: allData
+    };
   } catch (err: any) {
     console.error('Failed to fetch campaign metrics:', err.response?.data || err.message);
     throw err;
