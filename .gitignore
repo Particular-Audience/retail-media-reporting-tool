@@ -45,4 +45,7 @@ Thumbs.db
 *.avi
 *.flv
 *.mov
-*.wmv 
+*.wmv
+
+# AWS SSO token file
+.aws-sso-token.json 
