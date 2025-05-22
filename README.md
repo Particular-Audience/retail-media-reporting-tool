@@ -16,13 +16,13 @@ A robust, modular Node.js/TypeScript CLI tool for fetching, processing, and expo
 
 ## CSV Outputs
 
-| Output File Name Pattern                              | CLI Flag(s)                         | Description                                                              |
-|-------------------------------------------------------|-------------------------------------|--------------------------------------------------------------------------|
-| `suppliers_<fromDate>_to_<toDate>.csv`                | `--export-suppliers-csv`            | Basic supplier info                                                      |
-| `campaign-metrics_<fromDate>_to_<toDate>.csv`         | `--export-campaign-metrics-csv`     | Campaign performance metrics                                             |
-| `adset-summary-metrics_<fromDate>_to_<toDate>.csv`    | `--export-adset-summary-metrics`    | Summary metrics for ad sets                                              |
-| `adset-detail-metrics_<fromDate>_to_<toDate>.csv`     | `--export-adset-detail-metrics`     | Detailed ad set metrics (all time)                                       |
-| `placement-product-details_<datetime>.csv`            | `--export-placement-product-csv`    | Combined supplier, campaign, ad set, placement, and product details      |
+| Output File Name Pattern                              | CLI Flag(s)                         | Description                                                                                                 |
+|-------------------------------------------------------|-------------------------------------|-------------------------------------------------------------------------------------------------------------|
+| `suppliers_<fromDate>_to_<toDate>.csv`                | `--export-suppliers-csv`            | Basic supplier info                                                                                         |
+| `campaign-metrics_<fromDate>_to_<toDate>.csv`         | `--export-campaign-metrics-csv`     | Campaign performance metrics                                                                                |
+| `adset-summary-metrics_<fromDate>_to_<toDate>.csv`    | `--export-adset-summary-metrics`    | Summary metrics for ad sets                                                                                 |
+| `adset-detail-metrics_<datetime>.csv`                 | `--export-adset-detail-metrics`     | Detailed ad set metrics (all time, not filtered by date range)                                              |
+| `placement-product-details_<datetime>.csv`            | `--export-placement-product-csv`    | Combined supplier, campaign, ad set, placement, and product details (all time, not filtered by date range)  |
 
 See [csv_outputs.md](./csv_outputs.md) for full details on columns and sample data for each CSV output.
 
