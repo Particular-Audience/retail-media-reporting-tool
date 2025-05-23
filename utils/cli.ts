@@ -18,6 +18,7 @@ export function parseArgs(argv: string[]) {
     .option('today', { type: 'boolean', describe: 'Use today for both fromDate and toDate' })
     .option('last-month', { type: 'boolean', describe: 'Use last month as date range' })
     .option('month-to-date', { type: 'boolean', describe: 'Use month-to-date as date range' })
+    .option('year-to-date', { type: 'boolean', describe: 'Use year-to-date as date range' })
     .option('all-csv', { type: 'boolean', describe: 'Export all CSVs (suppliers, campaign metrics, ad set summary, ad set detail)' })
     .option('export-placement-product-csv', { type: 'boolean', describe: 'Export combined supplier, campaign, ad set, placement, and product details to CSV' })
     .help()

@@ -40,6 +40,11 @@ export function getDateRangeFromArgs(args: any): { fromDate: string, toDate: str
     d.setDate(0);
     return getDateString(d);
   }
+  function getFirstOfThisYear(): string {
+    const d = new Date();
+    d.setMonth(0, 1);
+    return getDateString(d);
+  }
 
   const today = getDateString(new Date());
 
@@ -51,6 +56,9 @@ export function getDateRangeFromArgs(args: any): { fromDate: string, toDate: str
   }
   if (args['month-to-date']) {
     return { fromDate: getFirstOfThisMonth(), toDate: today };
+  }
+  if (args['year-to-date']) {
+    return { fromDate: getFirstOfThisYear(), toDate: today };
   }
   const fromDate = args.fromDate;
   const toDate = args.toDate;
