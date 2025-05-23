@@ -16,8 +16,8 @@ import { getSuppliers, SupplierListResponse } from './api/suppliers';
 import { getCampaignMetrics, CampaignMetricsResponse } from './api/campaigns';
 import { getAdSetSummary, AdSetSummaryResponse, getAdSetDetail, AdSetDetailResponse } from './api/adsets';
 import { config } from './config';
-import { getDateRangeFromArgs } from './utils/dateRange';
-import { suppliersToCSV, campaignsToCSV, adSetSummariesToCSV, adSetDetailsToCSV, writeCSVToFile, placementProductDetailsToCSV } from './utils/csv';
+import { getDateRangeFromArgs, getDatesInRange } from './utils/dateRange';
+import { suppliersToCSV, campaignsToCSV, adSetSummariesToCSV, adSetSummariesByDateToCSV, adSetDetailsToCSV, writeCSVToFile, placementProductDetailsToCSV } from './utils/csv';
 import { parseArgs } from './utils/cli';
 import { Supplier, CampaignMetric, AdSetSummary, AdSetDetailProduct } from './types/types';
 
@@ -34,6 +34,7 @@ export async function runReportTool(argv: string[] = process.argv) {
   const shouldExportSuppliersCSV = shouldExportAllCSVs || args['export-suppliers-csv'];
   const shouldExportCampaignsCSV = shouldExportAllCSVs || args['export-campaign-metrics-csv'];
   const shouldExportAdSetSummaryCSV = shouldExportAllCSVs || args['export-adset-summary-metrics'];
+  const shouldExportAdSetSummaryDailyCSV = shouldExportAllCSVs || args['export-adset-summary-daily'];
   const shouldExportAdSetDetailCSV = shouldExportAllCSVs || args['export-adset-detail-metrics'];
   const shouldExportPlacementProductCSV = shouldExportAllCSVs || args['export-placement-product-csv'];
 
@@ -171,6 +172,45 @@ export async function runReportTool(argv: string[] = process.argv) {
       if (adSetSummaries.length > 0) {
         const csv = adSetSummariesToCSV(adSetSummaries);
         writeCSVToFile(csv, `adset-summary-metrics_${fromDate}_to_${toDate}.csv`);
+      }
+    }
+    if (shouldExportAdSetSummaryDailyCSV) {
+      const dailyRows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; date: string })[] = [];
+      const dates = getDatesInRange(fromDate, toDate);
+      for (const date of dates) {
+        for (const supplier of suppliers) {
+          const campaignIds = supplierCampaignMap[supplier.id] || [];
+          for (const campaignId of campaignIds) {
+            const campaign = campaigns.find(c => c.id === campaignId);
+            try {
+              const resp: AdSetSummaryResponse = await getAdSetSummary(
+                supplier.id,
+                config.RETAILER_ID,
+                campaignId,
+                date,
+                date
+              );
+              for (const adSet of resp.data) {
+                dailyRows.push({
+                  ...adSet,
+                  supplierName: supplier.name,
+                  supplierId: supplier.id,
+                  campaignId,
+                  campaignName: campaign ? campaign.name : '',
+                  date
+                });
+              }
+            } catch (err: any) {
+              console.warn(
+                `Skipping ad set summary for supplier ${supplier.name} (${supplier.id}), campaign ${campaignId}, date ${date}: ${err?.response?.data?.message || err.message}`
+              );
+            }
+          }
+        }
+      }
+      if (dailyRows.length > 0) {
+        const csv = adSetSummariesByDateToCSV(dailyRows);
+        writeCSVToFile(csv, `adset-summary-daily_${fromDate}_to_${toDate}.csv`);
       }
     }
     if (shouldExportAdSetDetailCSV) {
