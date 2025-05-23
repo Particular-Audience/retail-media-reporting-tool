@@ -40,6 +40,18 @@ export function adSetSummariesToCSV(adSets: (AdSetSummary & { supplierName: stri
 }
 
 /**
+ * Converts an array of ad set summaries grouped by date to a CSV string.
+ * Prepends a `date` column to the standard ad set summary fields.
+ * @param rows Array of ad set summaries with date and context fields
+ */
+export function adSetSummariesByDateToCSV(rows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; date: string })[]): string {
+  if (rows.length === 0) return '';
+  const headers = ['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', ...Object.keys(rows[0]).filter(h => !['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName'].includes(h))];
+  const records = rows.map(r => headers.map(h => (r as any)[h]));
+  return stringify(records, { header: true, columns: headers });
+}
+
+/**
  * Converts an array of ad set detail product objects (with supplier, campaign, ad set, and placement info) to a CSV string.
  * @param details Array of ad set detail product objects with context fields
  * @returns CSV string

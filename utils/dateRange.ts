@@ -63,4 +63,22 @@ export function getDateRangeFromArgs(args: any): { fromDate: string, toDate: str
   // Default: yesterday
   const yesterday = getYesterday();
   return { fromDate: yesterday, toDate: yesterday };
-} 
+}
+
+/**
+ * Returns an array of dates between two YYYY-MM-DD strings (inclusive).
+ * @param fromDate Start date in YYYY-MM-DD format
+ * @param toDate End date in YYYY-MM-DD format
+ */
+export function getDatesInRange(fromDate: string, toDate: string): string[] {
+  const result: string[] = [];
+  const start = new Date(fromDate);
+  const end = new Date(toDate);
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    result.push(`${year}-${month}-${day}`);
+  }
+  return result;
+}

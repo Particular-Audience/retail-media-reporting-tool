@@ -57,6 +57,7 @@ See [csv_outputs.md](./csv_outputs.md) for details on each output.
 | `--export-suppliers-csv` | Export basic supplier info |
 | `--export-campaign-metrics-csv` | Export campaign performance metrics |
 | `--export-adset-summary-metrics` | Export summary metrics for ad sets |
+| `--export-adset-summary-daily` | Export daily ad set summary metrics |
 | `--export-adset-detail-metrics` | Export detailed ad set metrics |
 | `--export-placement-product-csv` | Export combined supplier, campaign, ad set, placement, and product details |
 | `--all-csv` | Export all CSVs |
@@ -79,6 +80,7 @@ npx ts-node report.ts --export-campaign-metrics-csv --fromDate 2025-05-01 --toDa
 | `suppliers_<fromDate>_to_<toDate>.csv` | `--export-suppliers-csv` | Basic supplier info |
 | `campaign-metrics_<fromDate>_to_<toDate>.csv` | `--export-campaign-metrics-csv` | Campaign performance metrics |
 | `adset-summary-metrics_<fromDate>_to_<toDate>.csv` | `--export-adset-summary-metrics` | Summary metrics for ad sets |
+| `adset-summary-daily_<fromDate>_to_<toDate>.csv` | `--export-adset-summary-daily` | Daily ad set summary metrics |
 | `adset-detail-metrics_<datetime>.csv` | `--export-adset-detail-metrics` | Detailed ad set metrics (all time) |
 | `placement-product-details_<datetime>.csv` | `--export-placement-product-csv` | Combined supplier, campaign, ad set, placement, and product details |
 

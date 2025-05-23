@@ -11,6 +11,7 @@ export function parseArgs(argv: string[]) {
     .option('export-suppliers-csv', { type: 'boolean', describe: 'Export basic supplier info' })
     .option('export-campaign-metrics-csv', { type: 'boolean', describe: 'Export campaign performance metrics' })
     .option('export-adset-summary-metrics', { type: 'boolean', describe: 'Export summary metrics for ad sets' })
+    .option('export-adset-summary-daily', { type: 'boolean', describe: 'Export daily ad set summary metrics' })
     .option('export-adset-detail-metrics', { type: 'boolean', describe: 'Export detailed metrics for ad sets' })
     .option('fromDate', { type: 'string', describe: 'Start date for metrics' })
     .option('toDate', { type: 'string', describe: 'End date for metrics' })
