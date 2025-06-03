@@ -146,7 +146,7 @@ export async function fetchAdSetDetails(
         async (campaignId: string) => {
           const campaign = campaigns.find((c) => c.id === campaignId);
           try {
-            const adSetDetailResponse = await withRetry(() => getAdSetDetail(supplier.id, config.RETAILER_ID, campaignId, fromDate, toDate));
+            const adSetDetailResponse = await withRetry(() => getAdSetDetail(supplier.id, config.RETAILER_ID, campaignId));
             const adSets = adSetDetailResponse.data.adSets;
             for (const adSet of adSets) {
               for (const placement of adSet.placements) {

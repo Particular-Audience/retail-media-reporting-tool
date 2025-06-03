@@ -82,26 +82,22 @@ export async function getAdSetSummary(
 
 /**
  * Fetches ad set detail metrics for a campaign.
+ * Always returns all-time data; no date filtering is applied.
  * @param supplierId The supplier ID
  * @param retailerId The retailer ID
  * @param campaignId The campaign ID
- * @param fromDate Start date (YYYY-MM-DD)
- * @param toDate End date (YYYY-MM-DD)
  * @returns A promise resolving to the ad set detail response
  */
 export async function getAdSetDetail(
   supplierId: string,
   retailerId: string,
-  campaignId: string,
-  fromDate: string,
-  toDate: string
+  campaignId: string
 ): Promise<AdSetDetailResponse> {
   try {
     const response: AxiosResponse<AdSetDetailResponse> = await apiCall<AdSetDetailResponse>({
       method: 'get',
       url: endpoints.adSetDetail(supplierId, retailerId, campaignId),
-      headers: { 'Content-Type': 'application/json' },
-      params: { fromDate, toDate }
+      headers: { 'Content-Type': 'application/json' }
     });
     return response.data;
   } catch (err: any) {

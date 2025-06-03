@@ -46,7 +46,8 @@ export function adSetSummariesToCSV(adSets: (AdSetSummary & { supplierName: stri
  */
 export function adSetSummariesByDateToCSV(rows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; date: string })[]): string {
   if (rows.length === 0) return '';
-  const headers = ['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', ...Object.keys(rows[0]).filter(h => !['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName'].includes(h))];
+  const exclude = ['ctr', 'cos'];
+  const headers = ['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', ...Object.keys(rows[0]).filter(h => !['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', ...exclude].includes(h))];
   const records = rows.map(r => headers.map(h => (r as any)[h]));
   return stringify(records, { header: true, columns: headers });
 }

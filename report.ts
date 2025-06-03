@@ -30,6 +30,7 @@ const DEBUG = process.env.DEBUG === 'true';
 export async function runReportTool(argv: string[] = process.argv) {
   const args = parseArgs(argv) as any;
   const { fromDate, toDate } = getDateRangeFromArgs(args);
+  if (DEBUG) console.log('[DEBUG] Parsed fromDate:', fromDate, 'toDate:', toDate);
   const shouldExportAllCSVs = args['all-csv'];
   const shouldExportSuppliersCSV = shouldExportAllCSVs || args['export-suppliers-csv'];
   const shouldExportCampaignsCSV = shouldExportAllCSVs || args['export-campaign-metrics-csv'];
@@ -90,24 +91,24 @@ export async function runReportTool(argv: string[] = process.argv) {
     }
 
     // Pre-fetch ad set details for all needed supplier-campaign pairs
-    for (const supplier of suppliers) {
-      const campaignIds = supplierCampaignMap[supplier.id] || [];
-      for (const campaignId of campaignIds) {
-        const cacheKey = `${supplier.id}__${campaignId}`;
-        if (!adSetDetailCache.has(cacheKey)) {
-          try {
-            const adSetDetailResponse: AdSetDetailResponse = await getAdSetDetail(
-              supplier.id,
-              config.RETAILER_ID,
-              campaignId,
-              fromDate,
-              toDate
-            );
-            adSetDetailCache.set(cacheKey, adSetDetailResponse);
-          } catch (err: any) {
-            console.warn(
-              `Skipping ad set detail fetch for supplier ${supplier.name} (${supplier.id}), campaign ${campaignId}: ${err?.response?.data?.message || err.message}`
-            );
+    if (shouldExportAdSetDetailCSV || shouldExportPlacementProductCSV) {
+      for (const supplier of suppliers) {
+        const campaignIds = supplierCampaignMap[supplier.id] || [];
+        for (const campaignId of campaignIds) {
+          const cacheKey = `${supplier.id}__${campaignId}`;
+          if (!adSetDetailCache.has(cacheKey)) {
+            try {
+              const adSetDetailResponse: AdSetDetailResponse = await getAdSetDetail(
+                supplier.id,
+                config.RETAILER_ID,
+                campaignId
+              );
+              adSetDetailCache.set(cacheKey, adSetDetailResponse);
+            } catch (err: any) {
+              console.warn(
+                `Skipping ad set detail fetch for supplier ${supplier.name} (${supplier.id}), campaign ${campaignId}: ${err?.response?.data?.message || err.message}`
+              );
+            }
           }
         }
       }
@@ -118,12 +119,14 @@ export async function runReportTool(argv: string[] = process.argv) {
       const csv = suppliersToCSV(suppliers);
       writeCSVToFile(csv, `suppliers_${fromDate}_to_${toDate}.csv`);
     }
+    
     if (shouldExportCampaignsCSV) {
       if (campaigns.length > 0) {
         const csv = campaignsToCSV(campaigns);
         writeCSVToFile(csv, `campaign-metrics_${fromDate}_to_${toDate}.csv`);
       }
     }
+
     if (shouldExportAdSetSummaryCSV) {
       // Create array to store ad set summaries with additional supplier and campaign info
       const adSetSummaries: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string })[] = [];
@@ -156,7 +159,7 @@ export async function runReportTool(argv: string[] = process.argv) {
                 supplierName: supplier.name,
                 supplierId: supplier.id, 
                 campaignId,
-                campaignName: campaign ? campaign.name : ''
+                campaignName: campaign?.name ?? ''
               });
             }
           } catch (err: any) {
@@ -174,15 +177,19 @@ export async function runReportTool(argv: string[] = process.argv) {
         writeCSVToFile(csv, `adset-summary-metrics_${fromDate}_to_${toDate}.csv`);
       }
     }
+
     if (shouldExportAdSetSummaryDailyCSV) {
       const dailyRows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; date: string })[] = [];
       const dates = getDatesInRange(fromDate, toDate);
+      if (DEBUG) console.log('[DEBUG] Dates to process:', dates);
       for (const date of dates) {
+        if (DEBUG) console.log(`[DEBUG] Processing ad set summary for date: ${date}`);
         for (const supplier of suppliers) {
           const campaignIds = supplierCampaignMap[supplier.id] || [];
           for (const campaignId of campaignIds) {
             const campaign = campaigns.find(c => c.id === campaignId);
             try {
+              if (DEBUG) console.log(`[DEBUG] Fetching ad set summary for supplier: ${supplier.name} (${supplier.id}), campaign: ${campaign?.name ?? ''} (${campaignId}), date: ${date}`);
               const resp: AdSetSummaryResponse = await getAdSetSummary(
                 supplier.id,
                 config.RETAILER_ID,
@@ -190,13 +197,14 @@ export async function runReportTool(argv: string[] = process.argv) {
                 date,
                 date
               );
+              if (DEBUG) console.log(`[DEBUG] Received ${resp.data.length} ad set(s) for supplier: ${supplier.name} (${supplier.id}), campaign: ${campaign?.name ?? ''} (${campaignId}), date: ${date}`);
               for (const adSet of resp.data) {
                 dailyRows.push({
                   ...adSet,
                   supplierName: supplier.name,
                   supplierId: supplier.id,
                   campaignId,
-                  campaignName: campaign ? campaign.name : '',
+                  campaignName: campaign?.name ?? '',
                   date
                 });
               }
@@ -208,11 +216,13 @@ export async function runReportTool(argv: string[] = process.argv) {
           }
         }
       }
+      if (DEBUG) console.log(`[DEBUG] Total dailyRows to write: ${dailyRows.length}`);
       if (dailyRows.length > 0) {
         const csv = adSetSummariesByDateToCSV(dailyRows);
         writeCSVToFile(csv, `adset-summary-daily_${fromDate}_to_${toDate}.csv`);
       }
     }
+
     if (shouldExportAdSetDetailCSV) {
       const adSetDetails: ({
         supplierName: string;
@@ -243,7 +253,7 @@ export async function runReportTool(argv: string[] = process.argv) {
                   supplierName: supplier.name,
                   supplierId: supplier.id,
                   campaignId,
-                  campaignName: campaign ? campaign.name : '',
+                  campaignName: campaign?.name ?? '',
                   adSetName: adSet.name,
                   adSetVersion: adSet.version,
                   placementName: placement.name
@@ -260,6 +270,7 @@ export async function runReportTool(argv: string[] = process.argv) {
         writeCSVToFile(csv, `adset-detail-metrics_${datetimeSuffix}.csv`);
       }
     }
+
     if (shouldExportPlacementProductCSV) {
       const placementProductRows: Array<any> = [];
       for (const supplier of suppliers) {
@@ -281,7 +292,7 @@ export async function runReportTool(argv: string[] = process.argv) {
                 placementProductRows.push({
                   supplierName: supplier.name,
                   supplierId: supplier.id,
-                  campaignName: campaign ? campaign.name : '',
+                  campaignName: campaign?.name ?? '',
                   campaignId: campaign ? campaign.id : '',
                   campaignStartDate: campaign ? campaign.startDate : '',
                   campaignEndDate: campaign ? campaign.endDate : '',
@@ -321,6 +332,7 @@ export async function runReportTool(argv: string[] = process.argv) {
       }
     }
     // supplierCampaignMap is now available for future ad set fetching
+
     process.exit(0); // Exit with success code
   } catch (err) {
     console.error('An error occurred during report execution:');

@@ -80,8 +80,11 @@ export function getDateRangeFromArgs(args: any): { fromDate: string, toDate: str
  */
 export function getDatesInRange(fromDate: string, toDate: string): string[] {
   const result: string[] = [];
-  const start = new Date(fromDate);
-  const end = new Date(toDate);
+  // Parse as local date to avoid timezone issues
+  const [fromYear, fromMonth, fromDay] = fromDate.split('-').map(Number);
+  const [toYear, toMonth, toDay] = toDate.split('-').map(Number);
+  const start = new Date(fromYear, fromMonth - 1, fromDay);
+  const end = new Date(toYear, toMonth - 1, toDay);
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     const year = d.getFullYear();
     const month = String(d.getMonth() + 1).padStart(2, '0');

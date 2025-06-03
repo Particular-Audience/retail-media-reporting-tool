@@ -3,15 +3,18 @@
 Fetch, process, and export retail media metrics from the command line.
 
 ## Table of Contents
-- [Features](#features)
-- [Setup](#setup)
-- [Usage](#usage)
-- [CLI Flags](#cli-flags)
-- [CSV Outputs](#csv-outputs)
-- [Docker](#docker)
-- [Extensibility](#extensibility)
-- [Project-Structure](#project-structure)
-- [License](#license)
+- [Retail Media Reporting CLI Tool](#retail-media-reporting-cli-tool)
+  - [Table of Contents](#table-of-contents)
+  - [Features](#features)
+  - [Setup](#setup)
+  - [Usage](#usage)
+  - [CLI Flags](#cli-flags)
+  - [CSV Outputs](#csv-outputs)
+  - [Docker](#docker)
+  - [Extensibility](#extensibility)
+  - [Project Structure](#project-structure)
+  - [License](#license)
+  - [Debug Logging](#debug-logging)
 
 ## Features
 - **Authentication** – uses client credentials from `.env` to obtain and refresh tokens
@@ -108,3 +111,19 @@ retail-media-reporting/
 
 ## License
 MIT
+
+## Debug Logging
+
+To enable debug logging (for example, to see detailed processing steps and API calls), set the `DEBUG` environment variable to `true` when running the tool:
+
+```bash
+DEBUG=true npx ts-node report.ts [flags]
+```
+
+Or, after building:
+
+```bash
+DEBUG=true node dist/report.js [flags]
+```
+
+This will print additional debug information to the console during execution.
