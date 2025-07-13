@@ -101,6 +101,36 @@ export interface AdSetDetailAdSet {
 }
 
 /**
+ * Represents SKU-level metrics for an ad set.
+ * The API returns these metrics per product SKU for a given ad set.
+ */
+export interface AdSetSkuLevelMetric {
+  date: string;
+  supplierId: string;
+  supplierName: string;
+  campaignId: string;
+  campaignName: string;
+  adSetId: string;
+  adSetName: string;
+  placementId: string;
+  placementName: string;
+  adSetType: string;
+  adSetStrategy: string;
+  costType: string;
+  productId?: string;
+  refId?: string;
+  sku?: string;
+  bannerId?: string;
+  spend: number;
+  impression: number;
+  clicks: number;
+  sponsoredUnits: number;
+  sponsoredRevenue: number;
+  reach: number;
+  frequency: number;
+}
+
+/**
  * Maps supplier IDs to arrays of campaign IDs.
  */
 export type SupplierCampaignMap = { [supplierId: string]: string[] }; 

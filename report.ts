@@ -14,12 +14,12 @@
 import 'dotenv/config';
 import { getSuppliers, SupplierListResponse } from './api/suppliers';
 import { getCampaignMetrics, CampaignMetricsResponse } from './api/campaigns';
-import { getAdSetSummary, AdSetSummaryResponse, getAdSetDetail, AdSetDetailResponse } from './api/adsets';
+import { getAdSetSummary, AdSetSummaryResponse, getAdSetDetail, AdSetDetailResponse, getAdSetSkuLevelMetrics } from './api/adsets';
 import { config } from './config';
 import { getDateRangeFromArgs, getDatesInRange } from './utils/dateRange';
-import { suppliersToCSV, campaignsToCSV, adSetSummariesToCSV, adSetSummariesByDateToCSV, adSetDetailsToCSV, writeCSVToFile, placementProductDetailsToCSV } from './utils/csv';
+import { suppliersToCSV, campaignsToCSV, adSetSummariesToCSV, adSetSummariesByDateToCSV, adSetDetailsToCSV, writeCSVToFile, placementProductDetailsToCSV, adSetSkuLevelMetricsToCSV } from './utils/csv';
 import { parseArgs } from './utils/cli';
-import { Supplier, CampaignMetric, AdSetSummary, AdSetDetailProduct } from './types/types';
+import { Supplier, CampaignMetric, AdSetSummary, AdSetDetailProduct, AdSetSkuLevelMetric } from './types/types';
 
 process.on('unhandledRejection', (reason, promise) => {
   console.error('Unhandled Rejection at:', promise, 'reason:', reason);
@@ -38,6 +38,7 @@ export async function runReportTool(argv: string[] = process.argv) {
   const shouldExportAdSetSummaryDailyCSV = shouldExportAllCSVs || args['export-adset-summary-daily'];
   const shouldExportAdSetDetailCSV = shouldExportAllCSVs || args['export-adset-detail-metrics'];
   const shouldExportPlacementProductCSV = shouldExportAllCSVs || args['export-placement-product-csv'];
+  const shouldExportAdSetSkuLevelMetricsCSV = shouldExportAllCSVs || args['export-adset-sku-level-metrics-csv'];
 
   try {
     // Always fetch suppliers and campaigns, and build the map
@@ -179,7 +180,7 @@ export async function runReportTool(argv: string[] = process.argv) {
     }
 
     if (shouldExportAdSetSummaryDailyCSV) {
-      const dailyRows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; date: string })[] = [];
+      const dailyRows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; campaignStartDate: string; campaignEndDate: string; date: string })[] = [];
       const dates = getDatesInRange(fromDate, toDate);
       if (DEBUG) console.log('[DEBUG] Dates to process:', dates);
       for (const date of dates) {
@@ -205,6 +206,8 @@ export async function runReportTool(argv: string[] = process.argv) {
                   supplierId: supplier.id,
                   campaignId,
                   campaignName: campaign?.name ?? '',
+                  campaignStartDate: campaign?.startDate ? campaign.startDate.split('T')[0] : '',
+                  campaignEndDate: campaign?.endDate ? campaign.endDate.split('T')[0] : '',
                   date
                 });
               }
@@ -329,6 +332,45 @@ export async function runReportTool(argv: string[] = process.argv) {
         if (placementProductRows.length === 0 && DEBUG) {
           console.log('[DEBUG] Skipping placement-product CSV export: no rows to write.');
         }
+      }
+    }
+
+    if (shouldExportAdSetSkuLevelMetricsCSV) {
+      const adSetSkuLevelMetrics: AdSetSkuLevelMetric[] = [];
+      const dates = getDatesInRange(fromDate, toDate);
+      if (DEBUG) console.log('[DEBUG] Dates to process for SKU-level metrics:', dates);
+      
+      for (const date of dates) {
+        if (DEBUG) console.log(`[DEBUG] Processing SKU-level metrics for date: ${date}`);
+        for (const supplier of suppliers) {
+          const campaignIds = supplierCampaignMap[supplier.id] || [];
+          for (const campaignId of campaignIds) {
+            const campaign = campaigns.find(c => c.id === campaignId);
+            try {
+              if (DEBUG) console.log(`[DEBUG] Fetching SKU-level metrics for supplier: ${supplier.name} (${supplier.id}), campaign: ${campaign?.name ?? ''} (${campaignId}), date: ${date}`);
+              const skuMetricsResponse = await getAdSetSkuLevelMetrics(
+                supplier.id,
+                config.RETAILER_ID,
+                campaignId,
+                date,  // ← Now uses single date
+                date   // ← Now uses single date
+              );
+              if (DEBUG) console.log(`[DEBUG] Received ${skuMetricsResponse.data.length} SKU metric(s) for supplier: ${supplier.name} (${supplier.id}), campaign: ${campaign?.name ?? ''} (${campaignId}), date: ${date}`);
+              for (const metric of skuMetricsResponse.data) {
+                adSetSkuLevelMetrics.push(metric);
+              }
+            } catch (err: any) {
+              console.warn(
+                `Skipping SKU-level metrics for supplier ${supplier.name} (${supplier.id}), campaign ${campaignId}, date ${date}: ${err?.response?.data?.message || err.message}`
+              );
+            }
+          }
+        }
+      }
+      if (DEBUG) console.log(`[DEBUG] Total SKU-level metrics to write: ${adSetSkuLevelMetrics.length}`);
+      if (adSetSkuLevelMetrics.length > 0) {
+        const csv = adSetSkuLevelMetricsToCSV(adSetSkuLevelMetrics);
+        writeCSVToFile(csv, `adset-sku-level-metrics_${fromDate}_to_${toDate}.csv`);
       }
     }
     // supplierCampaignMap is now available for future ad set fetching

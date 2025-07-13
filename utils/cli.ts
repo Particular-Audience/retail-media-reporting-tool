@@ -13,6 +13,7 @@ export function parseArgs(argv: string[]) {
     .option('export-adset-summary-metrics', { type: 'boolean', describe: 'Export summary metrics for ad sets' })
     .option('export-adset-summary-daily', { type: 'boolean', describe: 'Export daily ad set summary metrics' })
     .option('export-adset-detail-metrics', { type: 'boolean', describe: 'Export detailed metrics for ad sets' })
+    .option('export-adset-sku-level-metrics-csv', { type: 'boolean', describe: 'Export SKU-level ad set metrics' })
     .option('fromDate', { type: 'string', describe: 'Start date for metrics' })
     .option('toDate', { type: 'string', describe: 'End date for metrics' })
     .option('today', { type: 'boolean', describe: 'Use today for both fromDate and toDate' })

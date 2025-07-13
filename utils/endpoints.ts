@@ -6,5 +6,6 @@ export const endpoints = {
   campaignMetrics: (supplierId: string, retailerId: string): string => `${config.PA_RM_END_POINT}/retail-media/supplier/${supplierId}/retailers/${retailerId}/campaign-metrics`,
   adSetSummary: (supplierId: string, retailerId: string, campaignId: string): string => `${config.PA_RM_END_POINT}/retail-media/supplier/${supplierId}/retailers/${retailerId}/campaign/${campaignId}/adset-summary-metrics`,
   adSetDetail: (supplierId: string, retailerId: string, campaignId: string): string => `${config.PA_RM_END_POINT}/retail-media/supplier/${supplierId}/retailers/${retailerId}/campaign/${campaignId}/adset-details-metrics`,
+  adSetSkuLevelMetrics: (supplierId: string, retailerId: string, campaignId: string): string => `${config.PA_RM_END_POINT}/retail-media/supplier/${supplierId}/retailers/${retailerId}/campaign/${campaignId}/adset-sku-level-metrics`,
   // Add more endpoints as needed
 }; 

@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { Supplier, CampaignMetric, AdSetSummary, AdSetDetailAdSet, AdSetDetailPlacement, AdSetDetailProduct } from '../types/types';
+import { Supplier, CampaignMetric, AdSetSummary, AdSetDetailAdSet, AdSetDetailPlacement, AdSetDetailProduct, AdSetSkuLevelMetric } from '../types/types';
 import { config } from '../config';
 import { stringify } from 'csv-stringify/sync';
 
@@ -44,10 +44,10 @@ export function adSetSummariesToCSV(adSets: (AdSetSummary & { supplierName: stri
  * Prepends a `date` column to the standard ad set summary fields.
  * @param rows Array of ad set summaries with date and context fields
  */
-export function adSetSummariesByDateToCSV(rows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; date: string })[]): string {
+export function adSetSummariesByDateToCSV(rows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; campaignStartDate: string; campaignEndDate: string; date: string })[]): string {
   if (rows.length === 0) return '';
-  const exclude = ['ctr', 'cos'];
-  const headers = ['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', ...Object.keys(rows[0]).filter(h => !['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', ...exclude].includes(h))];
+  const exclude = ['roas','ctr', 'cos'];
+  const headers = ['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', 'campaignStartDate', 'campaignEndDate', ...Object.keys(rows[0]).filter(h => !['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', 'campaignStartDate', 'campaignEndDate', ...exclude].includes(h))];
   const records = rows.map(r => headers.map(h => (r as any)[h]));
   return stringify(records, { header: true, columns: headers });
 }
@@ -145,6 +145,42 @@ export function placementProductDetailsToCSV(details: Array<{
       row.frequency
     ];
   });
+  return stringify(records, { header: true, columns: headers });
+}
+
+/**
+ * Converts an array of ad set SKU-level metrics to a CSV string.
+ * @param metrics Array of ad set SKU-level metrics
+ * @returns CSV string
+ */
+export function adSetSkuLevelMetricsToCSV(metrics: AdSetSkuLevelMetric[]): string {
+  if (metrics.length === 0) return '';
+  const headers = [
+    'date',
+    'supplierId',
+    'supplierName',
+    'campaignId',
+    'campaignName',
+    'adSetId',
+    'adSetName',
+    'placementId',
+    'placementName',
+    'adSetType',
+    'adSetStrategy',
+    'costType',
+    'productId',
+    'refId',
+    'sku',
+    'bannerId',
+    'spend',
+    'impression',
+    'clicks',
+    'sponsoredUnits',
+    'sponsoredRevenue',
+    'reach',
+    'frequency'
+  ];
+  const records = metrics.map(m => headers.map(h => (m as any)[h]));
   return stringify(records, { header: true, columns: headers });
 }
 
