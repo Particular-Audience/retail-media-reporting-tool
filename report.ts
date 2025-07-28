@@ -61,6 +61,17 @@ export async function runReportTool(argv: string[] = process.argv) {
         // Log the date range being queried
         console.log(`From date: ${fromDate}, To date: ${toDate}`);
 
+        // Log detailed parameters for nullable error debugging
+        if (DEBUG) {
+          console.log(`[DEBUG] Fetching campaign metrics for:`, {
+            supplierName: supplier.name,
+            supplierId: supplier.id,
+            retailerId: config.RETAILER_ID,
+            fromDate,
+            toDate
+          });
+        }
+
         // Fetch campaign metrics for this supplier within the date range
         const metricsResponse: CampaignMetricsResponse = await getCampaignMetrics(
           supplier.id,
@@ -82,12 +93,25 @@ export async function runReportTool(argv: string[] = process.argv) {
           });
         }
       } catch (err: any) {
-        // Log warning if fetching metrics fails for this supplier
-        console.warn(
-          `Skipping supplier ${supplier.name} (${supplier.id}): ${
-            err?.response?.data?.message || err.message
-          }`
-        );
+        // Enhanced error logging for nullable error debugging
+        const errorMessage = err?.response?.data?.message || err.message;
+        const isNullableError = errorMessage?.includes('Nullable object must have a value');
+        
+        if (isNullableError) {
+          console.error(`[NULLABLE ERROR] Campaign metrics failed for supplier ${supplier.name} (${supplier.id}):`, {
+            supplierId: supplier.id,
+            retailerId: config.RETAILER_ID,
+            fromDate,
+            toDate,
+            endpoint: `/retail-media/supplier/${supplier.id}/retailers/${config.RETAILER_ID}/campaign-metrics`,
+            errorMessage,
+            fullErrorResponse: err?.response?.data
+          });
+        } else {
+          console.warn(
+            `Skipping supplier ${supplier.name} (${supplier.id}): ${errorMessage}`
+          );
+        }
       }
     }
 

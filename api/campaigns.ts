@@ -36,12 +36,25 @@ export async function getCampaignMetrics(
 
   try {
     do {
-      const response: AxiosResponse<CampaignMetricsResponse> = await apiCall<CampaignMetricsResponse>({
-        method: 'get',
+      const requestConfig = {
+        method: 'get' as const,
         url: endpoints.campaignMetrics(supplierId, retailerId),
         headers: { 'Content-Type': 'application/json' },
         params: { fromDate, toDate, page }
-      });
+      };
+
+      // Debug logging for campaign metrics requests
+      const DEBUG = process.env.DEBUG === 'true';
+      if (DEBUG) {
+        console.log(`[DEBUG] Campaign metrics API request:`, {
+          url: requestConfig.url,
+          params: requestConfig.params,
+          supplierId,
+          retailerId
+        });
+      }
+
+      const response: AxiosResponse<CampaignMetricsResponse> = await apiCall<CampaignMetricsResponse>(requestConfig);
       const respData = response.data;
       if (!firstResponse) firstResponse = respData;
       allData = allData.concat(respData.data);
