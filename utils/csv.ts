@@ -44,10 +44,10 @@ export function adSetSummariesToCSV(adSets: (AdSetSummary & { supplierName: stri
  * Prepends a `date` column to the standard ad set summary fields.
  * @param rows Array of ad set summaries with date and context fields
  */
-export function adSetSummariesByDateToCSV(rows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; campaignStartDate: string; campaignEndDate: string; date: string })[]): string {
+export function adSetSummariesByDateToCSV(rows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; campaignStartDate: string; campaignEndDate: string; campaignTotalBudget: number; campaignRemainingBudget: number; date: string })[]): string {
   if (rows.length === 0) return '';
   const exclude = ['roas','ctr', 'cos'];
-  const headers = ['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', 'campaignStartDate', 'campaignEndDate', ...Object.keys(rows[0]).filter(h => !['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', 'campaignStartDate', 'campaignEndDate', ...exclude].includes(h))];
+  const headers = ['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', 'campaignStartDate', 'campaignEndDate', 'campaignTotalBudget', 'campaignRemainingBudget', ...Object.keys(rows[0]).filter(h => !['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', 'campaignStartDate', 'campaignEndDate', 'campaignTotalBudget', 'campaignRemainingBudget', ...exclude].includes(h))];
   const records = rows.map(r => headers.map(h => (r as any)[h]));
   return stringify(records, { header: true, columns: headers });
 }

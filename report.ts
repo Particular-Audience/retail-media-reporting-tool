@@ -180,7 +180,7 @@ export async function runReportTool(argv: string[] = process.argv) {
     }
 
     if (shouldExportAdSetSummaryDailyCSV) {
-      const dailyRows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; campaignStartDate: string; campaignEndDate: string; date: string })[] = [];
+      const dailyRows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; campaignStartDate: string; campaignEndDate: string; campaignTotalBudget: number; campaignRemainingBudget: number; date: string })[] = [];
       const dates = getDatesInRange(fromDate, toDate);
       if (DEBUG) console.log('[DEBUG] Dates to process:', dates);
       for (const date of dates) {
@@ -208,6 +208,8 @@ export async function runReportTool(argv: string[] = process.argv) {
                   campaignName: campaign?.name ?? '',
                   campaignStartDate: campaign?.startDate ? campaign.startDate.split('T')[0] : '',
                   campaignEndDate: campaign?.endDate ? campaign.endDate.split('T')[0] : '',
+                  campaignTotalBudget: campaign?.totalBudget ?? 0,
+                  campaignRemainingBudget: campaign?.remainingBudget ?? 0,
                   date
                 });
               }
