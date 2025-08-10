@@ -15,6 +15,8 @@ export interface AdSetSummaryResponse {
   errorCode: string;
 }
 
+
+
 /**
  * Data structure for ad set detail API response.
  */

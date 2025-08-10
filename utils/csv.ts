@@ -29,12 +29,12 @@ export function campaignsToCSV(campaigns: (CampaignMetric & { supplierName: stri
 
 /**
  * Converts an array of AdSetSummary objects (with supplier and campaign info) to a CSV string.
- * @param adSets Array of AdSetSummary objects with supplierName, supplierId, campaignId, campaignName
+ * @param adSets Array of AdSetSummary objects with supplierName, supplierId, campaignId, campaignName, campaignStartDate, campaignEndDate, campaignTotalBudget, campaignRemainingBudget
  * @returns CSV string
  */
-export function adSetSummariesToCSV(adSets: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string })[]): string {
+export function adSetSummariesToCSV(adSets: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; campaignStartDate: string; campaignEndDate: string; campaignTotalBudget: number; campaignRemainingBudget: number })[]): string {
   if (adSets.length === 0) return '';
-  const leading = ['supplierName', 'supplierId', 'campaignId', 'campaignName'];
+  const leading = ['supplierName', 'supplierId', 'campaignId', 'campaignName', 'campaignStartDate', 'campaignEndDate', 'campaignTotalBudget', 'campaignRemainingBudget'];
   const dataKeys = Object.keys(adSets[0]).filter(h => !leading.includes(h));
   // Ensure discount comes right after amountSpent/spend/spent if present
   const spendKeyPriority = ['amountSpent', 'spend', 'spent'];
@@ -89,12 +89,16 @@ export function adSetDetailsToCSV(details: ({
   supplierId: string;
   campaignId: string;
   campaignName: string;
+  campaignStartDate: string;
+  campaignEndDate: string;
+  campaignTotalBudget: number;
+  campaignRemainingBudget: number;
   adSetName: string;
   adSetVersion: string;
   placementName: string;
 } & AdSetDetailProduct)[]): string {
   if (details.length === 0) return '';
-  const leading = ['supplierName', 'supplierId', 'campaignId', 'campaignName', 'adSetName', 'adSetVersion', 'placementName'];
+  const leading = ['supplierName', 'supplierId', 'campaignId', 'campaignName', 'campaignStartDate', 'campaignEndDate', 'campaignTotalBudget', 'campaignRemainingBudget', 'adSetName', 'adSetVersion', 'placementName'];
   const dataKeys = Object.keys(details[0]).filter(h => !leading.includes(h));
   // Ensure discount comes right after amountSpent if present
   const spendKeyPriority = ['amountSpent', 'spend', 'spent'];
@@ -124,6 +128,8 @@ export function placementProductDetailsToCSV(details: Array<{
   campaignId: string;
   campaignStartDate: string;
   campaignEndDate: string;
+  campaignTotalBudget: number;
+  campaignRemainingBudget: number;
   campaignStatus: string;
   adSetName: string;
   adSetVersion: string;
@@ -145,7 +151,7 @@ export function placementProductDetailsToCSV(details: Array<{
 }>): string {
   if (details.length === 0) return '';
   const headers = [
-    'supplierName', 'supplierId', 'campaignName', 'campaignId', 'campaignStartDate', 'campaignEndDate', 'campaignStatus',
+    'supplierName', 'supplierId', 'campaignName', 'campaignId', 'campaignStartDate', 'campaignEndDate', 'campaignTotalBudget', 'campaignRemainingBudget', 'campaignStatus',
     'adSetName', 'adSetVersion',
     'placementName', 'productName', 'link', 'amountSpent', 'discount',
     'impressions', 'clicks', 'CTR', 'avgCPC', 'avgCPA', 'avgCPM',
@@ -162,6 +168,8 @@ export function placementProductDetailsToCSV(details: Array<{
       row.campaignId,
       row.campaignStartDate,
       row.campaignEndDate,
+      row.campaignTotalBudget,
+      row.campaignRemainingBudget,
       row.campaignStatus,
       row.adSetName,
       row.adSetVersion,
@@ -188,10 +196,10 @@ export function placementProductDetailsToCSV(details: Array<{
 
 /**
  * Converts an array of ad set SKU-level metrics to a CSV string.
- * @param metrics Array of ad set SKU-level metrics
+ * @param metrics Array of ad set SKU-level metrics with campaign information
  * @returns CSV string
  */
-export function adSetSkuLevelMetricsToCSV(metrics: AdSetSkuLevelMetric[]): string {
+export function adSetSkuLevelMetricsToCSV(metrics: (AdSetSkuLevelMetric & { campaignStartDate?: string; campaignEndDate?: string; campaignTotalBudget?: number; campaignRemainingBudget?: number })[]): string {
   if (metrics.length === 0) return '';
   const headers = [
     'date',
@@ -199,6 +207,10 @@ export function adSetSkuLevelMetricsToCSV(metrics: AdSetSkuLevelMetric[]): strin
     'supplierName',
     'campaignId',
     'campaignName',
+    'campaignStartDate',
+    'campaignEndDate',
+    'campaignTotalBudget',
+    'campaignRemainingBudget',
     'adSetId',
     'adSetName',
     'placementId',

@@ -105,6 +105,10 @@ Acme Corp,12345,cmp-001,Spring Sale,2025-04-01,2025-04-30,10000,...
 | supplierId | Supplier identifier |
 | campaignId | Campaign identifier |
 | campaignName | Campaign name |
+| campaignStartDate | Campaign start date (YYYY-MM-DD) |
+| campaignEndDate | Campaign end date (YYYY-MM-DD) |
+| campaignTotalBudget | Total budget allocated to the campaign |
+| campaignRemainingBudget | Remaining budget for the campaign |
 | name | Ad set name |
 | type | Ad set type |
 | strategy | Ad set strategy |
@@ -124,8 +128,8 @@ Acme Corp,12345,cmp-001,Spring Sale,2025-04-01,2025-04-30,10000,...
 
 - **Sample Row:**
 ```csv
-supplierName,supplierId,campaignId,campaignName,name,type,strategy,...
-Acme Corp,12345,cmp-001,Spring Sale,AdSet 1,Display,MaxClicks,...
+supplierName,supplierId,campaignId,campaignName,campaignStartDate,campaignEndDate,campaignTotalBudget,campaignRemainingBudget,name,type,strategy,...
+Acme Corp,12345,cmp-001,Spring Sale,2025-04-01,2025-04-30,10000,7500,AdSet 1,Display,MaxClicks,...
 ```
 
 ---
@@ -180,6 +184,10 @@ date,supplierName,supplierId,campaignId,campaignName,campaignStartDate,campaignE
 | supplierId | Supplier identifier |
 | campaignId | Campaign identifier |
 | campaignName | Campaign name |
+| campaignStartDate | Campaign start date (YYYY-MM-DD) |
+| campaignEndDate | Campaign end date (YYYY-MM-DD) |
+| campaignTotalBudget | Total budget allocated to the campaign |
+| campaignRemainingBudget | Remaining budget for the campaign |
 | adSetName | Ad set name |
 | adSetVersion | Ad set version |
 | placementName | Placement name |
@@ -200,8 +208,8 @@ date,supplierName,supplierId,campaignId,campaignName,campaignStartDate,campaignE
 
 - **Sample Row:**
 ```csv
-supplierName,supplierId,campaignId,campaignName,adSetName,adSetVersion,placementName,name,link,...
-Acme Corp,12345,cmp-001,Spring Sale,AdSet 1,v1,Homepage,Product A,https://...,...
+supplierName,supplierId,campaignId,campaignName,campaignStartDate,campaignEndDate,campaignTotalBudget,campaignRemainingBudget,adSetName,adSetVersion,placementName,name,link,...
+Acme Corp,12345,cmp-001,Spring Sale,2025-04-01,2025-04-30,10000,7500,AdSet 1,v1,Homepage,Product A,https://...,...
 ```
 
 ---
@@ -219,6 +227,8 @@ Acme Corp,12345,cmp-001,Spring Sale,AdSet 1,v1,Homepage,Product A,https://...,..
 | campaignId | Campaign identifier |
 | campaignStartDate | Campaign start date (YYYY-MM-DD) |
 | campaignEndDate | Campaign end date (YYYY-MM-DD) |
+| campaignTotalBudget | Total budget allocated to the campaign |
+| campaignRemainingBudget | Remaining budget for the campaign |
 | campaignStatus | Human-readable campaign status |
 | adSetName | Ad set name |
 | adSetVersion | Ad set version |
@@ -241,8 +251,8 @@ Acme Corp,12345,cmp-001,Spring Sale,AdSet 1,v1,Homepage,Product A,https://...,..
 
 - **Sample Row:**
 ```csv
-supplierName,supplierId,campaignName,campaignId,campaignStartDate,campaignEndDate,campaignStatus,adSetName,adSetVersion,placementName,productName,link,amountSpent,discount,impressions,clicks,CTR,avgCPC,avgCPA,avgCPM,sponsoredUnitsSold,attributedRevenue,bannerId,reach,frequency
-Acme Corp,12345,Spring Sale,cmp-001,2025-04-01,2025-04-30,active,AdSet 1,v1,Homepage,Product A,https://...,100,5,1000,50,0.0500,2.00,10.00,20.00,5,500,BNR-001,10000,2
+supplierName,supplierId,campaignName,campaignId,campaignStartDate,campaignEndDate,campaignTotalBudget,campaignRemainingBudget,campaignStatus,adSetName,adSetVersion,placementName,productName,link,amountSpent,discount,impressions,clicks,CTR,avgCPC,avgCPA,avgCPM,sponsoredUnitsSold,attributedRevenue,bannerId,reach,frequency
+Acme Corp,12345,Spring Sale,cmp-001,2025-04-01,2025-04-30,10000,7500,active,AdSet 1,v1,Homepage,Product A,https://...,100,5,1000,50,0.0500,2.00,10.00,20.00,5,500,BNR-001,10000,2
 ```
 
 ---
@@ -259,6 +269,10 @@ Acme Corp,12345,Spring Sale,cmp-001,2025-04-01,2025-04-30,active,AdSet 1,v1,Home
 | supplierName | Supplier name |
 | campaignId | Campaign identifier |
 | campaignName | Campaign name |
+| campaignStartDate | Campaign start date (YYYY-MM-DD) |
+| campaignEndDate | Campaign end date (YYYY-MM-DD) |
+| campaignTotalBudget | Total budget allocated to the campaign |
+| campaignRemainingBudget | Remaining budget for the campaign |
 | adSetId | Ad set identifier |
 | adSetName | Ad set name |
 | placementId | Placement identifier |
@@ -281,8 +295,8 @@ Acme Corp,12345,Spring Sale,cmp-001,2025-04-01,2025-04-30,active,AdSet 1,v1,Home
 
 - **Sample Row:**
 ```csv
-date,supplierId,supplierName,campaignId,campaignName,adSetId,adSetName,placementId,placementName,adSetType,adSetStrategy,costType,productId,refId,sku,bannerId,spend,discount,impression,clicks,sponsoredUnits,sponsoredRevenue,reach,frequency
-2025-05-01,12345,Acme Corp,cmp-001,Spring Sale,as-001,Ad Set A,pl-001,Homepage Banner,Sponsored,Auto,CPC,prod-123,ref-456,SKU-XYZ-1,bnr-789,50.25,2.50,5000,150,10,750.00,4500,1.11
+date,supplierId,supplierName,campaignId,campaignName,campaignStartDate,campaignEndDate,campaignTotalBudget,campaignRemainingBudget,adSetId,adSetName,placementId,placementName,adSetType,adSetStrategy,costType,productId,refId,sku,bannerId,spend,discount,impression,clicks,sponsoredUnits,sponsoredRevenue,reach,frequency
+2025-05-01,12345,Acme Corp,cmp-001,Spring Sale,2025-04-01,2025-04-30,10000,7500,as-001,Ad Set A,pl-001,Homepage Banner,Sponsored,Auto,CPC,prod-123,ref-456,SKU-XYZ-1,bnr-789,50.25,2.50,5000,150,10,750.00,4500,1.11
 ```
 
 ---

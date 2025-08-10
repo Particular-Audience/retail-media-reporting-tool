@@ -103,6 +103,13 @@ export interface AdSetDetailAdSet {
 }
 
 /**
+ * Data structure for ad set detail API response.
+ */
+export interface AdSetDetailData {
+  adSets: AdSetDetailAdSet[];
+}
+
+/**
  * Represents SKU-level metrics for an ad set.
  * The API returns these metrics per product SKU for a given ad set.
  */

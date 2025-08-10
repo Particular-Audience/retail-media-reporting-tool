@@ -154,7 +154,7 @@ export async function runReportTool(argv: string[] = process.argv) {
 
     if (shouldExportAdSetSummaryCSV) {
       // Create array to store ad set summaries with additional supplier and campaign info
-      const adSetSummaries: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string })[] = [];
+      const adSetSummaries: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; campaignStartDate: string; campaignEndDate: string; campaignTotalBudget: number; campaignRemainingBudget: number })[] = [];
 
       // Iterate through each supplier
       for (const supplier of suppliers) {
@@ -184,7 +184,11 @@ export async function runReportTool(argv: string[] = process.argv) {
                 supplierName: supplier.name,
                 supplierId: supplier.id, 
                 campaignId,
-                campaignName: campaign?.name ?? ''
+                campaignName: campaign?.name ?? '',
+                campaignStartDate: campaign?.startDate ?? '',
+                campaignEndDate: campaign?.endDate ?? '',
+                campaignTotalBudget: campaign?.totalBudget ?? 0,
+                campaignRemainingBudget: campaign?.remainingBudget ?? 0
               });
             }
           } catch (err: any) {
@@ -258,6 +262,10 @@ export async function runReportTool(argv: string[] = process.argv) {
         supplierId: string;
         campaignId: string;
         campaignName: string;
+        campaignStartDate: string;
+        campaignEndDate: string;
+        campaignTotalBudget: number;
+        campaignRemainingBudget: number;
         adSetName: string;
         adSetVersion: string;
         placementName: string;
@@ -283,6 +291,10 @@ export async function runReportTool(argv: string[] = process.argv) {
                   supplierId: supplier.id,
                   campaignId,
                   campaignName: campaign?.name ?? '',
+                  campaignStartDate: campaign?.startDate ?? '',
+                  campaignEndDate: campaign?.endDate ?? '',
+                  campaignTotalBudget: campaign?.totalBudget ?? 0,
+                  campaignRemainingBudget: campaign?.remainingBudget ?? 0,
                   adSetName: adSet.name,
                   adSetVersion: adSet.version,
                   placementName: placement.name
@@ -325,6 +337,8 @@ export async function runReportTool(argv: string[] = process.argv) {
                   campaignId: campaign ? campaign.id : '',
                   campaignStartDate: campaign ? campaign.startDate : '',
                   campaignEndDate: campaign ? campaign.endDate : '',
+                  campaignTotalBudget: campaign?.totalBudget ?? 0,
+                  campaignRemainingBudget: campaign?.remainingBudget ?? 0,
                   campaignStatus: campaign ? campaign.campaignStatus : '',
                   adSetName: adSet.name,
                   adSetVersion: adSet.version,
@@ -363,7 +377,7 @@ export async function runReportTool(argv: string[] = process.argv) {
     }
 
     if (shouldExportAdSetSkuLevelMetricsCSV) {
-      const adSetSkuLevelMetrics: AdSetSkuLevelMetric[] = [];
+      const adSetSkuLevelMetrics: (AdSetSkuLevelMetric & { campaignStartDate?: string; campaignEndDate?: string; campaignTotalBudget?: number; campaignRemainingBudget?: number })[] = [];
       const dates = getDatesInRange(fromDate, toDate);
       if (DEBUG) console.log('[DEBUG] Dates to process for SKU-level metrics:', dates);
       
@@ -384,7 +398,13 @@ export async function runReportTool(argv: string[] = process.argv) {
               );
               if (DEBUG) console.log(`[DEBUG] Received ${skuMetricsResponse.data.length} SKU metric(s) for supplier: ${supplier.name} (${supplier.id}), campaign: ${campaign?.name ?? ''} (${campaignId}), date: ${date}`);
               for (const metric of skuMetricsResponse.data) {
-                adSetSkuLevelMetrics.push(metric);
+                adSetSkuLevelMetrics.push({
+                  ...metric,
+                  campaignStartDate: campaign?.startDate,
+                  campaignEndDate: campaign?.endDate,
+                  campaignTotalBudget: campaign?.totalBudget,
+                  campaignRemainingBudget: campaign?.remainingBudget
+                });
               }
             } catch (err: any) {
               console.warn(
