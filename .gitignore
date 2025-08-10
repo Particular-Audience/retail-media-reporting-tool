@@ -69,3 +69,6 @@ lambda/report.js
 
 # Test scripts (contain sensitive data and are for development only)
 test_scripts/
+
+# Claude AI assistant files
+.claude/
