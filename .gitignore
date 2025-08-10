@@ -66,3 +66,6 @@ lambda/lambda/
 lambda/lambda-deployment.zip
 lambda/config.js
 lambda/report.js
+
+# Test scripts (contain sensitive data and are for development only)
+test_scripts/
