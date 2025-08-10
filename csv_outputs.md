@@ -226,6 +226,7 @@ Acme Corp,12345,cmp-001,Spring Sale,AdSet 1,v1,Homepage,Product A,https://...,..
 | productName | Product name (empty for banner placements) |
 | link | Product link (empty for banner placements) |
 | amountSpent | Amount spent (All time) |
+| discount | Discount amount |
 | impressions | Total impressions (All time) |
 | clicks | Total clicks (All time) |
 | CTR | Click-through rate (clicks/impressions) |
@@ -240,8 +241,8 @@ Acme Corp,12345,cmp-001,Spring Sale,AdSet 1,v1,Homepage,Product A,https://...,..
 
 - **Sample Row:**
 ```csv
-supplierName,supplierId,campaignName,campaignId,campaignStartDate,campaignEndDate,campaignStatus,adSetName,adSetVersion,placementName,productName,link,amountSpent,impressions,clicks,CTR,avgCPC,avgCPA,avgCPM,sponsoredUnitsSold,attributedRevenue,bannerId,reach,frequency
-Acme Corp,12345,Spring Sale,cmp-001,2025-04-01,2025-04-30,active,AdSet 1,v1,Homepage,Product A,https://...,100,1000,50,0.0500,2.00,10.00,20.00,5,500,BNR-001,10000,2
+supplierName,supplierId,campaignName,campaignId,campaignStartDate,campaignEndDate,campaignStatus,adSetName,adSetVersion,placementName,productName,link,amountSpent,discount,impressions,clicks,CTR,avgCPC,avgCPA,avgCPM,sponsoredUnitsSold,attributedRevenue,bannerId,reach,frequency
+Acme Corp,12345,Spring Sale,cmp-001,2025-04-01,2025-04-30,active,AdSet 1,v1,Homepage,Product A,https://...,100,5,1000,50,0.0500,2.00,10.00,20.00,5,500,BNR-001,10000,2
 ```
 
 ---
@@ -270,6 +271,7 @@ Acme Corp,12345,Spring Sale,cmp-001,2025-04-01,2025-04-30,active,AdSet 1,v1,Home
 | sku | Product SKU |
 | bannerId | Banner identifier |
 | spend | Total spend |
+| discount | Discount amount |
 | impression | Total impressions |
 | clicks | Total clicks |
 | sponsoredUnits | Number of sponsored units |
@@ -279,8 +281,8 @@ Acme Corp,12345,Spring Sale,cmp-001,2025-04-01,2025-04-30,active,AdSet 1,v1,Home
 
 - **Sample Row:**
 ```csv
-date,supplierId,supplierName,campaignId,campaignName,adSetId,adSetName,placementId,placementName,adSetType,adSetStrategy,costType,productId,refId,sku,bannerId,spend,impression,clicks,sponsoredUnits,sponsoredRevenue,reach,frequency
-2025-05-01,12345,Acme Corp,cmp-001,Spring Sale,as-001,Ad Set A,pl-001,Homepage Banner,Sponsored,Auto,CPC,prod-123,ref-456,SKU-XYZ-1,bnr-789,50.25,5000,150,10,750.00,4500,1.11
+date,supplierId,supplierName,campaignId,campaignName,adSetId,adSetName,placementId,placementName,adSetType,adSetStrategy,costType,productId,refId,sku,bannerId,spend,discount,impression,clicks,sponsoredUnits,sponsoredRevenue,reach,frequency
+2025-05-01,12345,Acme Corp,cmp-001,Spring Sale,as-001,Ad Set A,pl-001,Homepage Banner,Sponsored,Auto,CPC,prod-123,ref-456,SKU-XYZ-1,bnr-789,50.25,2.50,5000,150,10,750.00,4500,1.11
 ```
 
 ---

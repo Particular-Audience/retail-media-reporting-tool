@@ -34,7 +34,21 @@ export function campaignsToCSV(campaigns: (CampaignMetric & { supplierName: stri
  */
 export function adSetSummariesToCSV(adSets: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string })[]): string {
   if (adSets.length === 0) return '';
-  const headers = ['supplierName', 'supplierId', 'campaignId', 'campaignName', ...Object.keys(adSets[0]).filter(h => !['supplierName', 'supplierId', 'campaignId', 'campaignName'].includes(h))];
+  const leading = ['supplierName', 'supplierId', 'campaignId', 'campaignName'];
+  const dataKeys = Object.keys(adSets[0]).filter(h => !leading.includes(h));
+  // Ensure discount comes right after amountSpent/spend/spent if present
+  const spendKeyPriority = ['amountSpent', 'spend', 'spent'];
+  const foundSpendKey = spendKeyPriority.find(k => dataKeys.includes(k));
+  if (foundSpendKey && dataKeys.includes('discount')) {
+    // Remove discount from its current position
+    const withoutDiscount = dataKeys.filter(k => k !== 'discount');
+    const spendIndex = withoutDiscount.indexOf(foundSpendKey);
+    withoutDiscount.splice(spendIndex + 1, 0, 'discount');
+    const headers = [...leading, ...withoutDiscount];
+    const records = adSets.map(m => headers.map(h => (m as any)[h]));
+    return stringify(records, { header: true, columns: headers });
+  }
+  const headers = [...leading, ...dataKeys];
   const records = adSets.map(m => headers.map(h => (m as any)[h]));
   return stringify(records, { header: true, columns: headers });
 }
@@ -47,7 +61,20 @@ export function adSetSummariesToCSV(adSets: (AdSetSummary & { supplierName: stri
 export function adSetSummariesByDateToCSV(rows: (AdSetSummary & { supplierName: string; supplierId: string; campaignId: string; campaignName: string; campaignStartDate: string; campaignEndDate: string; campaignTotalBudget: number; campaignRemainingBudget: number; date: string })[]): string {
   if (rows.length === 0) return '';
   const exclude = ['roas','ctr', 'cos'];
-  const headers = ['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', 'campaignStartDate', 'campaignEndDate', 'campaignTotalBudget', 'campaignRemainingBudget', ...Object.keys(rows[0]).filter(h => !['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', 'campaignStartDate', 'campaignEndDate', 'campaignTotalBudget', 'campaignRemainingBudget', ...exclude].includes(h))];
+  const leading = ['date', 'supplierName', 'supplierId', 'campaignId', 'campaignName', 'campaignStartDate', 'campaignEndDate', 'campaignTotalBudget', 'campaignRemainingBudget'];
+  const dataKeys = Object.keys(rows[0]).filter(h => ![...leading, ...exclude].includes(h));
+  // Ensure discount comes right after amountSpent/spend/spent if present
+  const spendKeyPriority = ['amountSpent', 'spend', 'spent'];
+  const foundSpendKey = spendKeyPriority.find(k => dataKeys.includes(k));
+  if (foundSpendKey && dataKeys.includes('discount')) {
+    const withoutDiscount = dataKeys.filter(k => k !== 'discount');
+    const spendIndex = withoutDiscount.indexOf(foundSpendKey);
+    withoutDiscount.splice(spendIndex + 1, 0, 'discount');
+    const headers = [...leading, ...withoutDiscount];
+    const records = rows.map(r => headers.map(h => (r as any)[h]));
+    return stringify(records, { header: true, columns: headers });
+  }
+  const headers = [...leading, ...dataKeys];
   const records = rows.map(r => headers.map(h => (r as any)[h]));
   return stringify(records, { header: true, columns: headers });
 }
@@ -67,11 +94,20 @@ export function adSetDetailsToCSV(details: ({
   placementName: string;
 } & AdSetDetailProduct)[]): string {
   if (details.length === 0) return '';
-  const headers = [
-    'supplierName', 'supplierId', 'campaignId', 'campaignName',
-    'adSetName', 'adSetVersion', 'placementName',
-    ...Object.keys(details[0]).filter(h => !['supplierName', 'supplierId', 'campaignId', 'campaignName', 'adSetName', 'adSetVersion', 'placementName'].includes(h))
-  ];
+  const leading = ['supplierName', 'supplierId', 'campaignId', 'campaignName', 'adSetName', 'adSetVersion', 'placementName'];
+  const dataKeys = Object.keys(details[0]).filter(h => !leading.includes(h));
+  // Ensure discount comes right after amountSpent if present
+  const spendKeyPriority = ['amountSpent', 'spend', 'spent'];
+  const foundSpendKey = spendKeyPriority.find(k => dataKeys.includes(k));
+  if (foundSpendKey && dataKeys.includes('discount')) {
+    const withoutDiscount = dataKeys.filter(k => k !== 'discount');
+    const spendIndex = withoutDiscount.indexOf(foundSpendKey);
+    withoutDiscount.splice(spendIndex + 1, 0, 'discount');
+    const headers = [...leading, ...withoutDiscount];
+    const records = details.map(m => headers.map(h => (m as any)[h]));
+    return stringify(records, { header: true, columns: headers });
+  }
+  const headers = [...leading, ...dataKeys];
   const records = details.map(m => headers.map(h => (m as any)[h]));
   return stringify(records, { header: true, columns: headers });
 }
@@ -105,12 +141,13 @@ export function placementProductDetailsToCSV(details: Array<{
   bannerId: string;
   reach: string;
   frequency: string;
+  discount: string;
 }>): string {
   if (details.length === 0) return '';
   const headers = [
     'supplierName', 'supplierId', 'campaignName', 'campaignId', 'campaignStartDate', 'campaignEndDate', 'campaignStatus',
     'adSetName', 'adSetVersion',
-    'placementName', 'productName', 'link', 'amountSpent',
+    'placementName', 'productName', 'link', 'amountSpent', 'discount',
     'impressions', 'clicks', 'CTR', 'avgCPC', 'avgCPA', 'avgCPM',
     'sponsoredUnitsSold', 'attributedRevenue', 'bannerId', 'reach', 'frequency'
   ];
@@ -132,6 +169,7 @@ export function placementProductDetailsToCSV(details: Array<{
       row.productName,
       row.link,
       row.amountSpent,
+      row.discount,
       row.impressions,
       row.clicks,
       ctr,
@@ -173,6 +211,7 @@ export function adSetSkuLevelMetricsToCSV(metrics: AdSetSkuLevelMetric[]): strin
     'sku',
     'bannerId',
     'spend',
+    'discount',
     'impression',
     'clicks',
     'sponsoredUnits',

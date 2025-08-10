@@ -332,6 +332,7 @@ export async function runReportTool(argv: string[] = process.argv) {
                   productName: product.name,
                   link: product.link,
                   amountSpent: product.amountSpent,
+                  discount: product.discount,
                   impressions: product.impressions,
                   clicks: product.clicks,
                   avgCPC: product.avgCPC,

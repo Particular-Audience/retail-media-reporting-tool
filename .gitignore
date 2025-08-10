@@ -48,4 +48,21 @@ Thumbs.db
 *.wmv
 
 # AWS SSO token file
-.aws-sso-token.json 
+.aws-sso-token.json
+
+# Salesforce DX artifacts (if accidentally created)
+.sfdx/
+
+# Deployment scripts with sensitive data (use .template versions)
+lambda/deploy-production.sh
+lambda/deploy-staging.sh
+
+# Build artifacts
+lambda/*.ts
+lambda/api/
+lambda/utils/
+lambda/types/
+lambda/lambda/
+lambda/lambda-deployment.zip
+lambda/config.js
+lambda/report.js

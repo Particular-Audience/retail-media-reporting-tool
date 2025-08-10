@@ -58,6 +58,7 @@ export interface AdSetSummary {
   ctr: number;
   cos: number;
   spend: number;
+  discount: number;
   salesCount: number;
   salesValue: number;
   accountCreditsSpent: number;
@@ -73,6 +74,7 @@ export interface AdSetDetailProduct {
   roas: string;
   clicks: string;
   amountSpent: string;
+  discount: string;
   avgCPC: string;
   avgCPA: string;
   avgCPM: string;
@@ -122,6 +124,7 @@ export interface AdSetSkuLevelMetric {
   sku?: string;
   bannerId?: string;
   spend: number;
+  discount: number;
   impression: number;
   clicks: number;
   sponsoredUnits: number;
