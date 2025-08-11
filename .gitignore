@@ -1,8 +1,14 @@
 # Node.js
 node_modules/
 dist/
-output/
 .env
+
+# Local development directories (keep private)
+output/
+test_scripts/
+
+# AI assistant context file
+CLAUDE.md
 
 # Log files
 npm-debug.log*
