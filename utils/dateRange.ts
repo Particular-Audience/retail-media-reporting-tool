@@ -1,6 +1,6 @@
 /**
  * Determines the date range for API queries based on CLI arguments.
- * Supports custom dates and presets (today, last-month, month-to-date).
+ * Supports custom dates and presets (today, yesterday, last-month, month-to-date, year-to-date).
  * Defaults to yesterday if not provided.
  * @param args The parsed CLI arguments object
  * @returns An object with fromDate and toDate in YYYY-MM-DD format
@@ -47,9 +47,13 @@ export function getDateRangeFromArgs(args: any): { fromDate: string, toDate: str
   }
 
   const today = getDateString(new Date());
+  const yesterday = getYesterday();
 
   if (args.today) {
     return { fromDate: today, toDate: today };
+  }
+  if (args.yesterday) {
+    return { fromDate: yesterday, toDate: yesterday };
   }
   if (args['last-month']) {
     return { fromDate: getFirstOfLastMonth(), toDate: getLastOfLastMonth() };
@@ -69,8 +73,8 @@ export function getDateRangeFromArgs(args: any): { fromDate: string, toDate: str
     };
   }
   // Default: yesterday
-  const yesterday = getYesterday();
-  return { fromDate: yesterday, toDate: yesterday };
+  const defaultDate = getYesterday();
+  return { fromDate: defaultDate, toDate: defaultDate };
 }
 
 /**

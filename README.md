@@ -132,6 +132,7 @@ See [CSV Outputs Documentation](./docs/csv-outputs.md) for details on each outpu
 | `--fromDate YYYY-MM-DD` | Start date for metrics (default: yesterday) |
 | `--toDate YYYY-MM-DD` | End date for metrics (default: yesterday) |
 | `--today` | Use today for both fromDate and toDate |
+| `--yesterday` | Use yesterday for both fromDate and toDate (default) |
 | `--last-month` | Use last month as date range |
 | `--month-to-date` | Use month-to-date as date range |
 | `--year-to-date` | Use year-to-date as date range |
