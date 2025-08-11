@@ -1,30 +1,67 @@
-# Retail Media Reporting CLI Tool
+# Particular Audience Retail Media Reporting Tool
 
-Fetch, process, and export retail media metrics from the command line.
+A versatile TypeScript-based solution for extracting and analyzing advertising campaign data from Particular Audience's Retail Media platform. This tool can be used as a CLI for on-demand reports, an SDK for custom integrations, or deployed via Docker for scheduled data extraction.
 
 ## Table of Contents
-- [Retail Media Reporting CLI Tool](#retail-media-reporting-cli-tool)
-  - [Table of Contents](#table-of-contents)
-  - [Features](#features)
-  - [Setup](#setup)
-  - [Usage](#usage)
-  - [CLI Flags](#cli-flags)
-  - [CSV Outputs](#csv-outputs)
-  - [Docker](#docker)
-  - [Extensibility](#extensibility)
-  - [Project Structure](#project-structure)
-  - [License](#license)
-  - [Debug Logging](#debug-logging)
+- [Key Features](#key-features)
+- [Quick Start](#quick-start)
+- [Installation & Setup](#installation--setup)
+- [Usage Examples](#usage-examples)
+  - [CLI Usage](#cli-usage)
+  - [As an SDK](#as-an-sdk)
+  - [Docker Deployment](#docker-deployment)
+- [CLI Options](#cli-options)
+- [CSV Output Files](#csv-output-files)
+- [Documentation](#documentation)
+- [Extensibility](#extensibility)
+- [Project Structure](#project-structure)
+- [License](#license)
 
-## Features
-- **Authentication** – uses client credentials from `.env` to obtain and refresh tokens
-- **API Data Fetching** – suppliers, campaign metrics, ad set summaries, and ad set details
-- **Concurrency** – efficient parallel data fetching with configurable concurrency
-- **CSV Export** – saves metrics to CSV files with date ranges in the filename
-- **Flexible Date Ranges** – custom and preset ranges via CLI
-- **Extensible & Modular** – well organised TypeScript codebase
+## Key Features
 
-## Setup
+### Multiple Use Cases
+
+- **CLI Tool** – Run on-demand from command line with flexible date ranges and export options
+- **SDK/Library** – Import modules directly into your TypeScript/JavaScript projects for custom integrations
+- **Scheduled Reports** – Deploy via Docker with cron jobs or orchestration tools for automated reporting
+
+### Comprehensive Data Extraction
+
+- **Suppliers** – Fetch complete supplier listings
+- **Campaign Metrics** – Performance data including impressions, clicks, spend, and conversions
+- **Ad Set Analytics** – Summary and detailed metrics at ad set level
+- **SKU-Level Metrics** – Granular product performance data
+- **Placement & Product Details** – Combined reporting across all hierarchy levels
+
+### Technical Capabilities
+
+- **OAuth 2.0 Authentication** – Secure client credentials flow with automatic token refresh
+- **Parallel Processing** – Configurable concurrency for efficient API calls
+- **Retry Logic** – Built-in exponential backoff for resilient data fetching
+- **Date Range Flexibility** – Custom ranges or presets (today, last-month, month-to-date, year-to-date)
+- **Multiple Export Formats** – Individual or combined CSV reports with customizable output
+- **TypeScript** – Full type safety and IntelliSense support
+- **Docker Ready** – Production-grade containerization with distroless runtime
+
+## Quick Start
+
+```bash
+# Clone repository
+git clone <repository-url>
+cd retail-media-reporting
+
+# Install dependencies
+npm install
+
+# Configure credentials
+cp .env.example .env
+# Edit .env with your PA credentials
+
+# Run your first report
+npx ts-node report.ts --export-campaign-metrics-csv --last-month
+```
+
+## Installation & Setup
 1. **Clone the repository**
 2. **Install dependencies**
    ```bash
@@ -41,18 +78,45 @@ Fetch, process, and export retail media metrics from the command line.
    CONCURRENCY=5
    ```
 
-## Usage
-Run with Node.js:
+## Usage Examples
+
+### CLI Usage
+
 ```bash
-npx ts-node report.ts [flags]
-```
-After building:
-```bash
+# Development mode
+npx ts-node report.ts --all-csv --last-month
+
+# Production mode (compiled)
 npm run build
-node dist/report.js [flags]
+node dist/report.js --export-campaign-metrics-csv --fromDate 2025-01-01 --toDate 2025-01-31
+
+# Export specific reports
+npx ts-node report.ts --export-adset-sku-level-metrics-csv --month-to-date
 ```
 
-## CLI Flags
+### As an SDK
+
+```typescript
+import { fetchSuppliersAndCampaigns } from './services/dataLoader';
+import { getAdSetDetail } from './api/adsets';
+import { campaignsToCSV } from './utils/csv';
+
+// Use individual functions for custom integrations
+const { suppliers, campaigns } = await fetchSuppliersAndCampaigns('2025-01-01', '2025-01-31');
+const csvContent = campaignsToCSV(campaigns, '2025-01-01', '2025-01-31');
+```
+
+### Docker Deployment
+
+```bash
+# One-time run
+docker-compose run --rm retail-media-reporting --all-csv --last-month
+
+# Scheduled via cron (example crontab entry)
+0 6 * * * docker run --rm --env-file /path/to/.env -v /path/to/output:/app/output retail-media-reporting:latest --all-csv --yesterday
+```
+
+## CLI Options
 See [CSV Outputs Documentation](./docs/csv-outputs.md) for details on each output.
 
 | Flag | Description |
@@ -78,7 +142,8 @@ npx ts-node report.ts --all-csv --last-month
 npx ts-node report.ts --export-campaign-metrics-csv --fromDate 2025-05-01 --toDate 2025-05-31
 ```
 
-## CSV Outputs
+## CSV Output Files
+
 | File pattern | Flag | Description |
 | ------------ | ---- | ----------- |
 | `suppliers_<fromDate>_to_<toDate>.csv` | `--export-suppliers-csv` | Basic supplier info |
