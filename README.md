@@ -53,7 +53,7 @@ node dist/report.js [flags]
 ```
 
 ## CLI Flags
-See [csv_outputs.md](./csv_outputs.md) for details on each output.
+See [CSV Outputs Documentation](./docs/csv-outputs.md) for details on each output.
 
 | Flag | Description |
 | ---- | ----------- |
@@ -89,22 +89,32 @@ npx ts-node report.ts --export-campaign-metrics-csv --fromDate 2025-05-01 --toDa
 | `adset-sku-level-metrics_<fromDate>_to_<toDate>.csv` | `--export-adset-sku-level-metrics-csv` | SKU-level ad set metrics |
 | `placement-product-details_<datetime>.csv` | `--export-placement-product-csv` | Combined supplier, campaign, ad set, placement, and product details |
 
-See [csv_outputs.md](./csv_outputs.md) for column explanations and sample rows.
+See [CSV Outputs Documentation](./docs/csv-outputs.md) for column explanations and sample rows.
 
 ## Docker
-Run in a containerised environment – see [DOCKER_README.md](./DOCKER_README.md) for full instructions.
+Run in a containerised environment – see [Docker Documentation](./docs/docker.md) for full instructions.
+
+## Documentation
+
+- [API Documentation](./docs/api-documentation.md) - Detailed API endpoint reference
+- [CSV Outputs](./docs/csv-outputs.md) - Complete field descriptions and examples
+- [Docker Setup](./docs/docker.md) - Containerization instructions
 
 ## Extensibility
+
 - **Add new API endpoints** – implement in `api/` and update `utils/endpoints.ts`
 - **Add new data exports** – extend `services/dataLoader.ts` and `utils/csv.ts`
 - **Centralised types** – in `types/types.ts`
 - **Configuration** – update `config.ts` for new settings
 
 ## Project Structure
+
 ```text
 retail-media-reporting/
   api/         # API request modules
+  docs/        # Documentation files
   services/    # Data loading and orchestration
+  tests/       # Test files
   types/       # Shared TypeScript types
   utils/       # CLI, CSV, date, and API utilities
   config.ts    # Central configuration
@@ -112,6 +122,7 @@ retail-media-reporting/
 ```
 
 ## License
+
 MIT
 
 ## Debug Logging
