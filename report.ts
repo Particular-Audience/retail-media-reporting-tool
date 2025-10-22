@@ -43,76 +43,87 @@ export async function runReportTool(argv: string[] = process.argv) {
   const shouldExportInvoiceAmountCSV = shouldExportAllCSVs || args['export-invoice-amount-csv'];
 
   try {
-    // Always fetch suppliers and campaigns, and build the map
-    const suppliersResponse: SupplierListResponse = await getSuppliers();
-    // Extract suppliers from the API response
-    const suppliers: Supplier[] = suppliersResponse.data;
+    // Determine what data needs to be fetched
+    const needsCampaigns = shouldExportCampaignsCSV
+      || shouldExportAdSetSummaryCSV
+      || shouldExportAdSetSummaryDailyCSV
+      || shouldExportAdSetDetailCSV
+      || shouldExportPlacementProductCSV
+      || shouldExportAdSetSkuLevelMetricsCSV;
 
-    // Initialize array to store campaign metrics with additional supplier info
+    const needsSuppliers = needsCampaigns || shouldExportSuppliersCSV;
+
+    // Initialize variables
+    let suppliers: Supplier[] = [];
     const campaigns: (CampaignMetric & { supplierName: string; supplierId: string })[] = [];
-
-    // Map to store campaign IDs for each supplier, used later for ad set fetching
     const supplierCampaignMap: { [supplierId: string]: string[] } = {};
-
-    // Add cache for ad set details
     const adSetDetailCache = new Map<string, AdSetDetailResponse>();
 
-    // Iterate through each supplier to fetch their campaign metrics
-    for (const supplier of suppliers) {
-      try {
-        // Log the date range being queried
-        console.log(`From date: ${fromDate}, To date: ${toDate}`);
+    // Only fetch suppliers if needed
+    if (needsSuppliers) {
+      const suppliersResponse: SupplierListResponse = await getSuppliers();
+      suppliers = suppliersResponse.data;
+    }
 
-        // Log detailed parameters for nullable error debugging
-        if (DEBUG) {
-          console.log(`[DEBUG] Fetching campaign metrics for:`, {
-            supplierName: supplier.name,
-            supplierId: supplier.id,
-            retailerId: config.RETAILER_ID,
+    // Only fetch campaign metrics if needed
+    if (needsCampaigns) {
+      // Iterate through each supplier to fetch their campaign metrics
+      for (const supplier of suppliers) {
+        try {
+          // Log the date range being queried
+          console.log(`From date: ${fromDate}, To date: ${toDate}`);
+
+          // Log detailed parameters for nullable error debugging
+          if (DEBUG) {
+            console.log(`[DEBUG] Fetching campaign metrics for:`, {
+              supplierName: supplier.name,
+              supplierId: supplier.id,
+              retailerId: config.RETAILER_ID,
+              fromDate,
+              toDate
+            });
+          }
+
+          // Fetch campaign metrics for this supplier within the date range
+          const metricsResponse: CampaignMetricsResponse = await getCampaignMetrics(
+            supplier.id,
+            config.RETAILER_ID,
             fromDate,
             toDate
-          });
-        }
-
-        // Fetch campaign metrics for this supplier within the date range
-        const metricsResponse: CampaignMetricsResponse = await getCampaignMetrics(
-          supplier.id,
-          config.RETAILER_ID,
-          fromDate,
-          toDate
-        );
-        const metrics = metricsResponse.data;
-
-        // Store campaign IDs for this supplier to use later for ad set fetching
-        supplierCampaignMap[supplier.id] = metrics.map(m => m.id);
-
-        // Add each campaign metric to the campaigns array with supplier info
-        for (const metric of metrics) {
-          campaigns.push({
-            ...metric,
-            supplierName: supplier.name,
-            supplierId: supplier.id
-          });
-        }
-      } catch (err: any) {
-        // Enhanced error logging for nullable error debugging
-        const errorMessage = err?.response?.data?.message || err.message;
-        const isNullableError = errorMessage?.includes('Nullable object must have a value');
-        
-        if (isNullableError) {
-          console.error(`[NULLABLE ERROR] Campaign metrics failed for supplier ${supplier.name} (${supplier.id}):`, {
-            supplierId: supplier.id,
-            retailerId: config.RETAILER_ID,
-            fromDate,
-            toDate,
-            endpoint: `/retail-media/supplier/${supplier.id}/retailers/${config.RETAILER_ID}/campaign-metrics`,
-            errorMessage,
-            fullErrorResponse: err?.response?.data
-          });
-        } else {
-          console.warn(
-            `Skipping supplier ${supplier.name} (${supplier.id}): ${errorMessage}`
           );
+          const metrics = metricsResponse.data;
+
+          // Store campaign IDs for this supplier to use later for ad set fetching
+          supplierCampaignMap[supplier.id] = metrics.map(m => m.id);
+
+          // Add each campaign metric to the campaigns array with supplier info
+          for (const metric of metrics) {
+            campaigns.push({
+              ...metric,
+              supplierName: supplier.name,
+              supplierId: supplier.id
+            });
+          }
+        } catch (err: any) {
+          // Enhanced error logging for nullable error debugging
+          const errorMessage = err?.response?.data?.message || err.message;
+          const isNullableError = errorMessage?.includes('Nullable object must have a value');
+          
+          if (isNullableError) {
+            console.error(`[NULLABLE ERROR] Campaign metrics failed for supplier ${supplier.name} (${supplier.id}):`, {
+              supplierId: supplier.id,
+              retailerId: config.RETAILER_ID,
+              fromDate,
+              toDate,
+              endpoint: `/retail-media/supplier/${supplier.id}/retailers/${config.RETAILER_ID}/campaign-metrics`,
+              errorMessage,
+              fullErrorResponse: err?.response?.data
+            });
+          } else {
+            console.warn(
+              `Skipping supplier ${supplier.name} (${supplier.id}): ${errorMessage}`
+            );
+          }
         }
       }
     }
