@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { Supplier, CampaignMetric, AdSetSummary, AdSetDetailAdSet, AdSetDetailPlacement, AdSetDetailProduct, AdSetSkuLevelMetric } from '../types/types';
+import { Supplier, CampaignMetric, AdSetSummary, AdSetDetailProduct, AdSetSkuLevelMetric, InvoiceAmountRecord } from '../types/types';
 import { config } from '../config';
 import { stringify } from 'csv-stringify/sync';
 
@@ -233,6 +233,36 @@ export function adSetSkuLevelMetricsToCSV(metrics: (AdSetSkuLevelMetric & { camp
   ];
   const records = metrics.map(m => headers.map(h => (m as any)[h]));
   return stringify(records, { header: true, columns: headers });
+}
+
+/**
+ * Converts an array of invoice amount records to a CSV string.
+ * @param records Array of invoice amount records
+ * @returns CSV string
+ */
+export function invoiceAmountToCSV(records: InvoiceAmountRecord[]): string {
+  if (records.length === 0) return '';
+  const headers = [
+    'invoiceMonth',
+    'invoiceYear',
+    'supplierId',
+    'supplierName',
+    'campaignId',
+    'campaignName',
+    'campaignStartDate',
+    'campaignEndDate',
+    'adSetId',
+    'adSetName',
+    'placementId',
+    'placementName',
+    'costType',
+    'bookingDate',
+    'deliveredSpend',
+    'deliveredDiscount',
+    'invoiceAmount'
+  ];
+  const csvRecords = records.map(r => headers.map(h => (r as any)[h]));
+  return stringify(csvRecords, { header: true, columns: headers });
 }
 
 /**

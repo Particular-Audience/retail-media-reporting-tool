@@ -15,9 +15,10 @@ import 'dotenv/config';
 import { getSuppliers, SupplierListResponse } from './api/suppliers';
 import { getCampaignMetrics, CampaignMetricsResponse } from './api/campaigns';
 import { getAdSetSummary, AdSetSummaryResponse, getAdSetDetail, AdSetDetailResponse, getAdSetSkuLevelMetrics } from './api/adsets';
+import { getInvoiceAmount, InvoiceAmountResponse } from './api/invoices';
 import { config } from './config';
-import { getDateRangeFromArgs, getDatesInRange } from './utils/dateRange';
-import { suppliersToCSV, campaignsToCSV, adSetSummariesToCSV, adSetSummariesByDateToCSV, adSetDetailsToCSV, writeCSVToFile, placementProductDetailsToCSV, adSetSkuLevelMetricsToCSV } from './utils/csv';
+import { getDateRangeFromArgs, getDatesInRange, dateToMonthYear } from './utils/dateRange';
+import { suppliersToCSV, campaignsToCSV, adSetSummariesToCSV, adSetSummariesByDateToCSV, adSetDetailsToCSV, writeCSVToFile, placementProductDetailsToCSV, adSetSkuLevelMetricsToCSV, invoiceAmountToCSV } from './utils/csv';
 import { parseArgs } from './utils/cli';
 import { Supplier, CampaignMetric, AdSetSummary, AdSetDetailProduct, AdSetSkuLevelMetric } from './types/types';
 
@@ -39,6 +40,7 @@ export async function runReportTool(argv: string[] = process.argv) {
   const shouldExportAdSetDetailCSV = shouldExportAllCSVs || args['export-adset-detail-metrics'];
   const shouldExportPlacementProductCSV = shouldExportAllCSVs || args['export-placement-product-csv'];
   const shouldExportAdSetSkuLevelMetricsCSV = shouldExportAllCSVs || args['export-adset-sku-level-metrics-csv'];
+  const shouldExportInvoiceAmountCSV = shouldExportAllCSVs || args['export-invoice-amount-csv'];
 
   try {
     // Always fetch suppliers and campaigns, and build the map
@@ -380,7 +382,7 @@ export async function runReportTool(argv: string[] = process.argv) {
       const adSetSkuLevelMetrics: (AdSetSkuLevelMetric & { campaignStartDate?: string; campaignEndDate?: string; campaignTotalBudget?: number; campaignRemainingBudget?: number })[] = [];
       const dates = getDatesInRange(fromDate, toDate);
       if (DEBUG) console.log('[DEBUG] Dates to process for SKU-level metrics:', dates);
-      
+
       for (const date of dates) {
         if (DEBUG) console.log(`[DEBUG] Processing SKU-level metrics for date: ${date}`);
         for (const supplier of suppliers) {
@@ -418,6 +420,32 @@ export async function runReportTool(argv: string[] = process.argv) {
       if (adSetSkuLevelMetrics.length > 0) {
         const csv = adSetSkuLevelMetricsToCSV(adSetSkuLevelMetrics);
         writeCSVToFile(csv, `adset-sku-level-metrics_${fromDate}_to_${toDate}.csv`);
+      }
+    }
+
+    if (shouldExportInvoiceAmountCSV) {
+      try {
+        // Use dedicated month-year parameters if provided, otherwise convert from dates
+        const startMonthYear = args.startMonthYear || dateToMonthYear(fromDate);
+        const endMonthYear = args.endMonthYear || dateToMonthYear(toDate);
+        if (DEBUG) console.log(`[DEBUG] Fetching invoice amounts from ${startMonthYear} to ${endMonthYear}`);
+
+        const invoiceResponse: InvoiceAmountResponse = await getInvoiceAmount(
+          config.RETAILER_ID,
+          startMonthYear,
+          endMonthYear
+        );
+
+        if (DEBUG) console.log(`[DEBUG] Received ${invoiceResponse.data.length} invoice record(s)`);
+
+        if (invoiceResponse.data.length > 0) {
+          const csv = invoiceAmountToCSV(invoiceResponse.data);
+          writeCSVToFile(csv, `invoice-amount_${startMonthYear}_to_${endMonthYear}.csv`);
+        }
+      } catch (err: any) {
+        console.error(
+          `Failed to fetch invoice amounts: ${err?.response?.data?.message || err.message}`
+        );
       }
     }
     // supplierCampaignMap is now available for future ad set fetching
