@@ -58,6 +58,9 @@ export function getDateRangeFromArgs(args: any): { fromDate: string, toDate: str
   if (args['last-month']) {
     return { fromDate: getFirstOfLastMonth(), toDate: getLastOfLastMonth() };
   }
+  if (args['current-month']) {
+    return { fromDate: getFirstOfThisMonth(), toDate: getLastOfThisMonth() };
+  }
   if (args['month-to-date']) {
     return { fromDate: getFirstOfThisMonth(), toDate: today };
   }
@@ -96,4 +99,15 @@ export function getDatesInRange(fromDate: string, toDate: string): string[] {
     result.push(`${year}-${month}-${day}`);
   }
   return result;
+}
+
+/**
+ * Converts a YYYY-MM-DD date string to MM-YY format for invoice API.
+ * @param date Date in YYYY-MM-DD format
+ * @returns Date in MM-YY format
+ */
+export function dateToMonthYear(date: string): string {
+  const [year, month] = date.split('-');
+  const shortYear = year.slice(2); // Get last 2 digits of year
+  return `${month}-${shortYear}`;
 }

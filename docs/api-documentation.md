@@ -11,6 +11,7 @@ This document provides detailed information about the source APIs used in the Re
   - [3. Ad Set Summary Metrics API](#3-ad-set-summary-metrics-api)
   - [4. Ad Set Detail Metrics API](#4-ad-set-detail-metrics-api)
   - [5. Ad Set SKU-Level Metrics API](#5-ad-set-sku-level-metrics-api)
+  - [6. Invoice Amount API](#6-invoice-amount-api)
 
 ---
 
@@ -79,7 +80,7 @@ Retrieves a list of all suppliers associated with the specified retailer.
 #### Response
 ```json
 {
-  "status": "success",
+  "status": "Success",
   "message": "Suppliers retrieved successfully",
   "errorCode": "",
   "data": [
@@ -142,7 +143,7 @@ Retrieves campaign performance metrics for a specific supplier and retailer with
 #### Response
 ```json
 {
-  "status": "success",
+  "status": "Success",
   "message": "Campaign metrics retrieved successfully",
   "errorCode": "",
   "data": [
@@ -259,7 +260,7 @@ Retrieves summary metrics for ad sets within a specific campaign.
 #### Response
 ```json
 {
-  "status": "success",
+  "status": "Success",
   "message": "Ad set summary metrics retrieved successfully",
   "errorCode": "",
   "data": [
@@ -343,7 +344,7 @@ Retrieves detailed metrics for ad sets including placement and product-level dat
 #### Response
 ```json
 {
-  "status": "success",
+  "status": "Success",
   "message": "Ad set detail metrics retrieved successfully",
   "errorCode": "",
   "data": {
@@ -455,7 +456,7 @@ Retrieves SKU-level metrics for ad sets, providing granular performance data per
 #### Response
 ```json
 {
-  "status": "success",
+  "status": "Success",
   "message": "SKU-level metrics retrieved successfully",
   "errorCode": "",
   "data": [
@@ -537,15 +538,125 @@ interface AdSetSkuLevelMetricsResponse {
 
 ---
 
+### 6. Invoice Amount API
+
+#### Endpoint
+```
+GET {BASE_URL}/retail-media/retailers/{retailerId}/invoice-amount
+```
+
+#### Description
+Retrieves monthly invoice amounts broken down by supplier, campaign, ad set, and placement. This API provides billing and invoicing data for a specified date range.
+
+#### Path Parameters
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `retailerId` | string | The retailer identifier |
+
+#### Query Parameters
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `startMonthYear` | string | Yes | Start month and year in MM-YY format (e.g., "07-25" for July 2025) |
+| `endMonthYear` | string | Yes | End month and year in MM-YY format (e.g., "09-25" for September 2025) |
+
+#### Response
+```json
+{
+  "status": "Success",
+  "message": "Data retrieved successfully.",
+  "errorCode": "",
+  "data": [
+    {
+      "invoiceMonth": 7,
+      "invoiceYear": 2025,
+      "supplierId": "8eb2e005-4608-f011-abf3-02bf4bf6447c",
+      "supplierName": "Wellpet",
+      "campaignId": "d96e793c-0915-f011-abf3-02bf4bf6447c",
+      "campaignName": "PetAds_XXXXXX_Wellpet_Wellness-Dog-Boosters_April-FY25",
+      "campaignStartDate": "2025-04-11",
+      "campaignEndDate": "2025-05-30",
+      "adSetId": "96111054-0915-f011-abf3-02bf4bf6447c",
+      "adSetName": "PetAds_XXXXXX_Wellpet_Wellness-Dog-Boosters_April-FY25",
+      "placementId": "5c162805-d614-f011-abf3-02bf4bf6447c",
+      "placementName": "Dog category PDP recommendations | sponsored products",
+      "costType": "CPC",
+      "bookingDate": "2025-06-02",
+      "deliveredSpend": 129.50,
+      "deliveredDiscount": 5.00,
+      "invoiceAmount": 124.50
+    }
+  ]
+}
+```
+
+#### Data Model
+```typescript
+interface InvoiceAmountRecord {
+  invoiceMonth: number;          // Invoice month (1-12)
+  invoiceYear: number;           // Invoice year
+  supplierId: string;            // Supplier identifier
+  supplierName: string;          // Supplier name
+  campaignId: string;            // Campaign identifier
+  campaignName: string;          // Campaign name
+  campaignStartDate: string;     // Campaign start date (YYYY-MM-DD)
+  campaignEndDate: string;       // Campaign end date (YYYY-MM-DD)
+  adSetId: string;               // Ad set identifier
+  adSetName: string;             // Ad set name
+  placementId: string;           // Placement identifier
+  placementName: string;         // Placement name
+  costType: string;              // Cost model type (e.g., "CPC", "FIXED", "CPM", etc.)
+  bookingDate: string;           // Booking date (YYYY-MM-DD) - populated for FIXED cost types
+  deliveredSpend: number;        // Spend delivered in this invoice month (before discount)
+  deliveredDiscount: number;     // Discount applied to the delivered spend for this month
+  invoiceAmount: number;         // Amount invoiced for this month (see notes below for calculation)
+}
+
+interface InvoiceAmountResponse {
+  status: string;                // "Success" or error status
+  message: string;               // Human-readable message
+  errorCode: string;             // Error code if applicable
+  data: InvoiceAmountRecord[];   // Array of invoice records
+}
+```
+
+#### Notes
+- This API returns data at the placement level, grouped by invoice month
+- One row is returned per placement per invoice month
+- The `costType` field indicates the billing model (common values include "CPC", "FIXED", "CPM", but can be other string values)
+- `bookingDate` is populated for FIXED cost types (indicating when the fixed placement was booked), empty for performance-based cost types
+
+**Understanding the financial fields:**
+- **`deliveredSpend`**: The spend delivered in this invoice month before any discount is applied
+- **`deliveredDiscount`**: The discount amount applied to the delivered spend for this month
+- **Actual spend in month**: `deliveredSpend - deliveredDiscount`
+
+**`invoiceAmount` calculation varies by cost type:**
+- **For non-FIXED (CPC, CPM, etc.)**: `invoiceAmount` = `deliveredSpend - deliveredDiscount` (the actual spend after discount for that month)
+- **For FIXED cost types**:
+  - `invoiceAmount` appears **only in the booking month** (matching `bookingDate`) and represents the full fixed booking amount after any applicable discount
+  - In the booking month: `invoiceAmount` = full fixed booking amount (after discount)
+  - In delivery months (if different from booking month): `invoiceAmount` = 0, even though `deliveredSpend` and `deliveredDiscount` will show the delivered portion for that month
+  - This is because the entire amount is invoiced upfront in the booking month, regardless of when delivery actually occurs across subsequent months
+
+**Example for FIXED cost type:**
+A fixed placement is booked on June 15, 2025 for $10,000 (after discount), scheduled to run from July 1 - August 31, 2025.
+- June 2025 record: `bookingDate`=2025-06-15, `deliveredSpend`=0, `deliveredDiscount`=0, `invoiceAmount`=10000
+- July 2025 record: `bookingDate`=2025-06-15, `deliveredSpend`=5000, `deliveredDiscount`=0, `invoiceAmount`=0
+- August 2025 record: `bookingDate`=2025-06-15, `deliveredSpend`=5000, `deliveredDiscount`=0, `invoiceAmount`=0
+
+- No pagination is used for this endpoint
+
+---
+
 ## Common Response Structure
 
 All API responses follow this common structure:
 
 ```typescript
 interface ApiResponse<T> {
-  status: string;                // "success" or "error"
+  status: string;                // "Success" for successful responses, error status otherwise
   message: string;               // Human-readable message
-  errorCode: string;             // Error code if applicable
+  errorCode: string;             // Error code if applicable (empty string for successful responses)
   data: T;                       // Response data
   metadata?: any;                // Additional metadata
   pagination?: {                 // Pagination info (if applicable)

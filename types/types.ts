@@ -141,6 +141,30 @@ export interface AdSetSkuLevelMetric {
 }
 
 /**
+ * Represents an invoice amount record for billing/invoicing data.
+ * The API returns these records per placement per invoice month.
+ */
+export interface InvoiceAmountRecord {
+  invoiceMonth: number;
+  invoiceYear: number;
+  supplierId: string;
+  supplierName: string;
+  campaignId: string;
+  campaignName: string;
+  campaignStartDate: string;
+  campaignEndDate: string;
+  adSetId: string;
+  adSetName: string;
+  placementId: string;
+  placementName: string;
+  costType: string;
+  bookingDate: string;
+  deliveredSpend: number;
+  deliveredDiscount: number;
+  invoiceAmount: number;
+}
+
+/**
  * Maps supplier IDs to arrays of campaign IDs.
  */
 export type SupplierCampaignMap = { [supplierId: string]: string[] }; 

@@ -15,9 +15,10 @@ import 'dotenv/config';
 import { getSuppliers, SupplierListResponse } from './api/suppliers';
 import { getCampaignMetrics, CampaignMetricsResponse } from './api/campaigns';
 import { getAdSetSummary, AdSetSummaryResponse, getAdSetDetail, AdSetDetailResponse, getAdSetSkuLevelMetrics } from './api/adsets';
+import { getInvoiceAmount, InvoiceAmountResponse } from './api/invoices';
 import { config } from './config';
-import { getDateRangeFromArgs, getDatesInRange } from './utils/dateRange';
-import { suppliersToCSV, campaignsToCSV, adSetSummariesToCSV, adSetSummariesByDateToCSV, adSetDetailsToCSV, writeCSVToFile, placementProductDetailsToCSV, adSetSkuLevelMetricsToCSV } from './utils/csv';
+import { getDateRangeFromArgs, getDatesInRange, dateToMonthYear } from './utils/dateRange';
+import { suppliersToCSV, campaignsToCSV, adSetSummariesToCSV, adSetSummariesByDateToCSV, adSetDetailsToCSV, writeCSVToFile, placementProductDetailsToCSV, adSetSkuLevelMetricsToCSV, invoiceAmountToCSV } from './utils/csv';
 import { parseArgs } from './utils/cli';
 import { Supplier, CampaignMetric, AdSetSummary, AdSetDetailProduct, AdSetSkuLevelMetric } from './types/types';
 
@@ -39,78 +40,90 @@ export async function runReportTool(argv: string[] = process.argv) {
   const shouldExportAdSetDetailCSV = shouldExportAllCSVs || args['export-adset-detail-metrics'];
   const shouldExportPlacementProductCSV = shouldExportAllCSVs || args['export-placement-product-csv'];
   const shouldExportAdSetSkuLevelMetricsCSV = shouldExportAllCSVs || args['export-adset-sku-level-metrics-csv'];
+  const shouldExportInvoiceAmountCSV = shouldExportAllCSVs || args['export-invoice-amount-csv'];
 
   try {
-    // Always fetch suppliers and campaigns, and build the map
-    const suppliersResponse: SupplierListResponse = await getSuppliers();
-    // Extract suppliers from the API response
-    const suppliers: Supplier[] = suppliersResponse.data;
+    // Determine what data needs to be fetched
+    const needsCampaigns = shouldExportCampaignsCSV
+      || shouldExportAdSetSummaryCSV
+      || shouldExportAdSetSummaryDailyCSV
+      || shouldExportAdSetDetailCSV
+      || shouldExportPlacementProductCSV
+      || shouldExportAdSetSkuLevelMetricsCSV;
 
-    // Initialize array to store campaign metrics with additional supplier info
+    const needsSuppliers = needsCampaigns || shouldExportSuppliersCSV;
+
+    // Initialize variables
+    let suppliers: Supplier[] = [];
     const campaigns: (CampaignMetric & { supplierName: string; supplierId: string })[] = [];
-
-    // Map to store campaign IDs for each supplier, used later for ad set fetching
     const supplierCampaignMap: { [supplierId: string]: string[] } = {};
-
-    // Add cache for ad set details
     const adSetDetailCache = new Map<string, AdSetDetailResponse>();
 
-    // Iterate through each supplier to fetch their campaign metrics
-    for (const supplier of suppliers) {
-      try {
-        // Log the date range being queried
-        console.log(`From date: ${fromDate}, To date: ${toDate}`);
+    // Only fetch suppliers if needed
+    if (needsSuppliers) {
+      const suppliersResponse: SupplierListResponse = await getSuppliers();
+      suppliers = suppliersResponse.data;
+    }
 
-        // Log detailed parameters for nullable error debugging
-        if (DEBUG) {
-          console.log(`[DEBUG] Fetching campaign metrics for:`, {
-            supplierName: supplier.name,
-            supplierId: supplier.id,
-            retailerId: config.RETAILER_ID,
+    // Only fetch campaign metrics if needed
+    if (needsCampaigns) {
+      // Iterate through each supplier to fetch their campaign metrics
+      for (const supplier of suppliers) {
+        try {
+          // Log the date range being queried
+          console.log(`From date: ${fromDate}, To date: ${toDate}`);
+
+          // Log detailed parameters for nullable error debugging
+          if (DEBUG) {
+            console.log(`[DEBUG] Fetching campaign metrics for:`, {
+              supplierName: supplier.name,
+              supplierId: supplier.id,
+              retailerId: config.RETAILER_ID,
+              fromDate,
+              toDate
+            });
+          }
+
+          // Fetch campaign metrics for this supplier within the date range
+          const metricsResponse: CampaignMetricsResponse = await getCampaignMetrics(
+            supplier.id,
+            config.RETAILER_ID,
             fromDate,
             toDate
-          });
-        }
-
-        // Fetch campaign metrics for this supplier within the date range
-        const metricsResponse: CampaignMetricsResponse = await getCampaignMetrics(
-          supplier.id,
-          config.RETAILER_ID,
-          fromDate,
-          toDate
-        );
-        const metrics = metricsResponse.data;
-
-        // Store campaign IDs for this supplier to use later for ad set fetching
-        supplierCampaignMap[supplier.id] = metrics.map(m => m.id);
-
-        // Add each campaign metric to the campaigns array with supplier info
-        for (const metric of metrics) {
-          campaigns.push({
-            ...metric,
-            supplierName: supplier.name,
-            supplierId: supplier.id
-          });
-        }
-      } catch (err: any) {
-        // Enhanced error logging for nullable error debugging
-        const errorMessage = err?.response?.data?.message || err.message;
-        const isNullableError = errorMessage?.includes('Nullable object must have a value');
-        
-        if (isNullableError) {
-          console.error(`[NULLABLE ERROR] Campaign metrics failed for supplier ${supplier.name} (${supplier.id}):`, {
-            supplierId: supplier.id,
-            retailerId: config.RETAILER_ID,
-            fromDate,
-            toDate,
-            endpoint: `/retail-media/supplier/${supplier.id}/retailers/${config.RETAILER_ID}/campaign-metrics`,
-            errorMessage,
-            fullErrorResponse: err?.response?.data
-          });
-        } else {
-          console.warn(
-            `Skipping supplier ${supplier.name} (${supplier.id}): ${errorMessage}`
           );
+          const metrics = metricsResponse.data;
+
+          // Store campaign IDs for this supplier to use later for ad set fetching
+          supplierCampaignMap[supplier.id] = metrics.map(m => m.id);
+
+          // Add each campaign metric to the campaigns array with supplier info
+          for (const metric of metrics) {
+            campaigns.push({
+              ...metric,
+              supplierName: supplier.name,
+              supplierId: supplier.id
+            });
+          }
+        } catch (err: any) {
+          // Enhanced error logging for nullable error debugging
+          const errorMessage = err?.response?.data?.message || err.message;
+          const isNullableError = errorMessage?.includes('Nullable object must have a value');
+          
+          if (isNullableError) {
+            console.error(`[NULLABLE ERROR] Campaign metrics failed for supplier ${supplier.name} (${supplier.id}):`, {
+              supplierId: supplier.id,
+              retailerId: config.RETAILER_ID,
+              fromDate,
+              toDate,
+              endpoint: `/retail-media/supplier/${supplier.id}/retailers/${config.RETAILER_ID}/campaign-metrics`,
+              errorMessage,
+              fullErrorResponse: err?.response?.data
+            });
+          } else {
+            console.warn(
+              `Skipping supplier ${supplier.name} (${supplier.id}): ${errorMessage}`
+            );
+          }
         }
       }
     }
@@ -380,7 +393,7 @@ export async function runReportTool(argv: string[] = process.argv) {
       const adSetSkuLevelMetrics: (AdSetSkuLevelMetric & { campaignStartDate?: string; campaignEndDate?: string; campaignTotalBudget?: number; campaignRemainingBudget?: number })[] = [];
       const dates = getDatesInRange(fromDate, toDate);
       if (DEBUG) console.log('[DEBUG] Dates to process for SKU-level metrics:', dates);
-      
+
       for (const date of dates) {
         if (DEBUG) console.log(`[DEBUG] Processing SKU-level metrics for date: ${date}`);
         for (const supplier of suppliers) {
@@ -418,6 +431,32 @@ export async function runReportTool(argv: string[] = process.argv) {
       if (adSetSkuLevelMetrics.length > 0) {
         const csv = adSetSkuLevelMetricsToCSV(adSetSkuLevelMetrics);
         writeCSVToFile(csv, `adset-sku-level-metrics_${fromDate}_to_${toDate}.csv`);
+      }
+    }
+
+    if (shouldExportInvoiceAmountCSV) {
+      try {
+        // Use dedicated month-year parameters if provided, otherwise convert from dates
+        const startMonthYear = args.startMonthYear || dateToMonthYear(fromDate);
+        const endMonthYear = args.endMonthYear || dateToMonthYear(toDate);
+        if (DEBUG) console.log(`[DEBUG] Fetching invoice amounts from ${startMonthYear} to ${endMonthYear}`);
+
+        const invoiceResponse: InvoiceAmountResponse = await getInvoiceAmount(
+          config.RETAILER_ID,
+          startMonthYear,
+          endMonthYear
+        );
+
+        if (DEBUG) console.log(`[DEBUG] Received ${invoiceResponse.data.length} invoice record(s)`);
+
+        if (invoiceResponse.data.length > 0) {
+          const csv = invoiceAmountToCSV(invoiceResponse.data);
+          writeCSVToFile(csv, `invoice-amount_${startMonthYear}_to_${endMonthYear}.csv`);
+        }
+      } catch (err: any) {
+        console.error(
+          `Failed to fetch invoice amounts: ${err?.response?.data?.message || err.message}`
+        );
       }
     }
     // supplierCampaignMap is now available for future ad set fetching
